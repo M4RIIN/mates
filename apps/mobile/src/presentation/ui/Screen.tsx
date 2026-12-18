@@ -15,11 +15,12 @@ type ScreenProps = {
   onBack?: () => void;
   actions?: ReactNode;
   footer?: ReactNode;
+  backdrop?: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
 };
 
-export function Screen({ children, label, back = false, onBack, actions, footer, refreshing = false, onRefresh }: ScreenProps) {
+export function Screen({ children, label, back = false, onBack, actions, footer, backdrop, refreshing = false, onRefresh }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const hasBar = back || label !== undefined || actions !== undefined;
   const bottomInset = Math.max(insets.bottom, spacing.md);
@@ -53,7 +54,12 @@ export function Screen({ children, label, back = false, onBack, actions, footer,
           showsVerticalScrollIndicator={false}
           refreshControl={onRefresh === undefined ? undefined : <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.ink} />}
         >
-          <View style={styles.column}>{children}</View>
+          <View style={styles.body}>
+            {backdrop}
+            <View style={backdrop === undefined ? styles.plain : styles.sheet}>
+              <View style={styles.column}>{children}</View>
+            </View>
+          </View>
         </ScrollView>
         {footer !== undefined ? (
           <View style={[styles.footer, { paddingBottom: bottomInset }]}>
@@ -74,6 +80,9 @@ const styles = StyleSheet.create({
   barLabel: { flex: 1 },
   actions: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   content: { flexGrow: 1, alignItems: "center" },
+  body: { width: "100%" },
+  plain: { alignItems: "center" },
+  sheet: { alignItems: "center", marginTop: -spacing.xl, paddingTop: spacing.xl, backgroundColor: colors.paper },
   column: { width: "100%", maxWidth: layout.maxWidth, paddingHorizontal: layout.margin, gap: spacing.xl },
   footer: { backgroundColor: colors.paper, alignItems: "center" },
   footerInner: { width: "100%", maxWidth: layout.maxWidth, paddingHorizontal: layout.margin, paddingTop: spacing.md }
