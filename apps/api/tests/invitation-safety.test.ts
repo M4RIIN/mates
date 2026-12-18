@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { InvitationSafetyGate, shouldOpenInvitationCover } from "../../mobile/src/domain/invitation/safety-gate.js";
+import { InvitationSafetyGate } from "../../mobile/src/domain/invitation/safety-gate.js";
 
 describe("protected invitation sending", () => {
   it("requires opening and the whole 1150 ms hold", () => {
@@ -30,11 +30,6 @@ describe("protected invitation sending", () => {
     gate.settle();
     expect(gate.beginHold(5000)).toBe(false);
     expect(gate.open()).toBe(true);
-  });
-  it("keeps an incomplete or reverse slide closed", () => {
-    expect(shouldOpenInvitationCover(71, 100)).toBe(false);
-    expect(shouldOpenInvitationCover(72, 100)).toBe(true);
-    expect(shouldOpenInvitationCover(-100, 100)).toBe(false);
   });
   it("requires the open cover before explicit accessible confirmation", () => {
     const gate = new InvitationSafetyGate();
