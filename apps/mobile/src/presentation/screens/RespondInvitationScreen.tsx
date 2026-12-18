@@ -2,12 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { advanceRequestMaxLength, getInvitationState, getInvitationEstimatedArrivalAt, isInvitationOpen } from "@mates/shared";
 import { ActivityIndicator, Keyboard, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import Animated, { FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated";
 import { Check, Clock3, X } from "lucide-react-native";
 import { AppButton } from "@/presentation/components/AppButton";
+import { DelayEditor } from "@/presentation/components/invitation/DelayEditor";
+import { GlassPanel } from "@/presentation/components/invitation/GlassPanel";
+import { ResponseChoice } from "@/presentation/components/invitation/ResponseChoice";
+import { ResponseConfirmation } from "@/presentation/components/invitation/ResponseConfirmation";
 import { PageHeader } from "@/presentation/components/PageHeader";
 import { PlaceVenuePanel } from "@/presentation/components/PlaceVenuePanel";
 import { Screen } from "@/presentation/components/Screen";
-import { TextField } from "@/presentation/components/TextField";
 import { endInvitationLiveActivity, syncInvitationLiveActivity } from "@/infrastructure/live-activities/invitation-live-activity";
 import { getErrorMessage } from "@/presentation/hooks/useErrorMessage";
 import { useInvitationDetails, useRespondToInvitation } from "@/presentation/hooks/useInvitations";
@@ -16,7 +20,10 @@ import { useRouteId } from "@/presentation/hooks/useRouteId";
 import { openDirectionsChooser } from "@/presentation/utils/place-links";
 import { useAuthStore } from "@/infrastructure/storage/auth-store";
 import { formatDateTime, formatTime } from "@/shared/date-format";
-import { borders, colors, radii, spacing } from "@/shared/theme";
+import { haptics } from "@/shared/haptics";
+import { colors, spacing } from "@/shared/theme";
+
+const defaultDelayMinutes = 10;
 
 type SavedResponse = { responseStatus: "yes" | "no"; delayMinutes: number | null; advanceRequest: string | null };
 
@@ -79,11 +86,13 @@ export function RespondInvitationScreen() {
         setSavedResponse({ responseStatus: status, delayMinutes: status === "yes" ? delayMinutes : null,
           advanceRequest: status === "yes" && delayMinutes > 0 ? advanceRequest === undefined ? currentResponse?.advanceRequest ?? null : advanceRequest?.trim() || null : null });
         setDidSaveResponse(true);
+        haptics.success();
         setIsEditingDecision(false); setDelayOpen(false);
       }
       const activity = status === "yes" ? syncInvitationLiveActivity(details, { responseStatus: status, delayMinutes }) : endInvitationLiveActivity(responseId);
       await activity.catch((error: unknown) => console.warn("Failed to sync invitation live activity", error));
     } catch (error: unknown) {
+      haptics.error();
       if (routeId.current === responseId) setResponseError(getErrorMessage(error));
     } finally {
       requestInFlight.current = false; setIsSending(false);
@@ -102,40 +111,71 @@ export function RespondInvitationScreen() {
     void answer("yes", minutes, minutes > 0 ? advanceRequestText.trim() || null : null);
   }
 
+  function openDelayEditor() {
+    const current = currentResponse?.delayMinutes ?? 0;
+    setDelayText(String(current > 0 ? current : defaultDelayMinutes));
+    setAdvanceRequestText(currentResponse?.advanceRequest ?? "");
+    setDelayOpen(true);
+    setResponseError(null);
+  }
+
+  function toggleDelayEditor() {
+    if (delayOpen) {
+      setDelayOpen(false);
+      return;
+    }
+    openDelayEditor();
+  }
+
+  const showChoices = canRespond && (!hasAnswered || isEditingDecision);
+  const confirmationKind = currentResponse?.responseStatus === "no" ? "no" : (currentResponse?.delayMinutes ?? 0) > 0 ? "late" : "yes";
+
   return <Screen dismissKeyboardOnPress={false}>
-    {invitation.isLoading ? <ActivityIndicator color={colors.primary} /> : null}
-    {invitation.isError ? <View style={styles.section}><Text accessibilityRole="alert" style={styles.error}>Impossible de charger la sortie : {getErrorMessage(invitation.error)}</Text><AppButton title="Réessayer" variant="secondary" loading={invitation.isFetching} onPress={() => { void invitation.refetch(); }} /></View> : null}
+    {invitation.isLoading ? <ActivityIndicator accessibilityLabel="Chargement de la sortie" color={colors.primary} /> : null}
+    {invitation.isError ? <GlassPanel tone="danger">
+      <Text accessibilityRole="alert" style={styles.error}>Impossible de charger la sortie : {getErrorMessage(invitation.error)}</Text>
+      <AppButton title="Réessayer" variant="secondary" loading={invitation.isFetching} onPress={() => { void invitation.refetch(); }} />
+    </GlassPanel> : null}
     {invitation.data !== undefined ? <>
       <PageHeader eyebrow={`De ${invitation.data.creator.pseudo}`} title={invitation.data.placeName} subtitle={formatDateTime(invitation.data.scheduledAt)} tone="blue" compact />
-      {state === "ongoing" ? <Text accessibilityLiveRegion="polite" style={styles.sectionTitle}>Sortie en cours · Tu peux encore modifier ta réponse et ton retard.</Text> : null}
-      {cancelled || expired ? <View style={styles.closed} accessibilityLiveRegion="polite"><Text style={styles.sectionTitle}>{cancelled ? "Sortie annulée" : "Sortie terminée"}</Text><Text style={styles.copy}>{cancelled ? "L’organisateur a annulé cette sortie." : "La coordination est fermée, deux heures après le rendez-vous."} Tu ne peux plus modifier ta réponse.</Text></View> : null}
-      {hasAnswered ? <View style={styles.current} accessibilityLiveRegion="polite"><Text style={styles.label}>{cancelled || expired ? "Ta dernière réponse" : didSaveResponse ? "Réponse enregistrée" : "Ta réponse"}</Text><Text style={styles.currentValue}>{formatCurrentResponse(currentResponse?.responseStatus, currentResponse?.delayMinutes)}</Text></View> : null}
-      {currentResponse?.responseStatus === "yes" ? <Text style={styles.copy}>Arrivée estimée à {formatTime(getInvitationEstimatedArrivalAt(invitation.data.scheduledAt, currentResponse.delayMinutes).toISOString())}</Text> : null}
-      {currentResponse?.advanceRequest ? <View style={styles.section}>
-        <Text style={styles.label}>Ta demande à l’organisateur</Text><Text style={styles.copy}>{currentResponse.advanceRequest}</Text>
-      </View> : null}
-      {canRespond && (!hasAnswered || isEditingDecision) ? <View style={styles.section}>
+      {state === "ongoing" ? <GlassPanel tone="primary"><Text accessibilityLiveRegion="polite" style={styles.sectionTitle}>Sortie en cours · Tu peux encore modifier ta réponse et ton retard.</Text></GlassPanel> : null}
+      {cancelled || expired ? <GlassPanel tone="danger">
+        <Text accessibilityLiveRegion="polite" style={styles.sectionTitle}>{cancelled ? "Sortie annulée" : "Sortie terminée"}</Text>
+        <Text style={styles.copy}>{cancelled ? "L’organisateur a annulé cette sortie." : "La coordination est fermée, deux heures après le rendez-vous."} Tu ne peux plus modifier ta réponse.</Text>
+      </GlassPanel> : null}
+      {hasAnswered && currentResponse !== undefined ? <ResponseConfirmation
+        kind={confirmationKind}
+        celebrate={didSaveResponse}
+        headline={cancelled || expired ? "Ta dernière réponse" : didSaveResponse ? "Réponse enregistrée" : "Ta réponse"}
+        value={formatCurrentResponse(currentResponse.responseStatus, currentResponse.delayMinutes)}
+        detail={currentResponse.responseStatus === "yes" ? `Arrivée estimée à ${formatTime(getInvitationEstimatedArrivalAt(invitation.data.scheduledAt, currentResponse.delayMinutes).toISOString())}` : undefined}
+      /> : null}
+      {currentResponse?.advanceRequest ? <GlassPanel>
+        <Text style={styles.label}>Ta demande à l’organisateur</Text>
+        <Text style={styles.copy}>{currentResponse.advanceRequest}</Text>
+      </GlassPanel> : null}
+      {showChoices ? <Animated.View entering={FadeInDown.springify().damping(18)} exiting={FadeOut.duration(140)} layout={LinearTransition.springify().damping(20)} style={styles.section}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>{hasAnswered ? "Modifier ta réponse" : "Tu viens ?"}</Text>
-        <AppButton title="Je viens" onPress={() => { void answer("yes", currentResponse?.responseStatus === "yes" ? currentResponse.delayMinutes ?? 0 : 0); }} loading={isSending} variant="success" icon={<Check size={18} color={colors.ink} strokeWidth={3} />} />
-        <AppButton title="Je ne peux pas" onPress={() => { void answer("no"); }} disabled={isSending} variant="secondary" icon={<X size={18} color={colors.ink} strokeWidth={3} />} />
-        {hasAnswered ? <AppButton title="Garder ma réponse" onPress={() => { setIsEditingDecision(false); setResponseError(null); }} disabled={isSending} variant="secondary" /> : null}
-      </View> : null}
+        <ResponseChoice featured tone="yes" label="Je viens" hint="Pile à l’heure" loading={isSending} disabled={isSending}
+          selected={isEditingDecision && currentResponse?.responseStatus === "yes" && (currentResponse.delayMinutes ?? 0) === 0}
+          icon={<Check size={26} color={colors.green} strokeWidth={3.2} />}
+          onPress={() => { void answer("yes", currentResponse?.responseStatus === "yes" ? currentResponse.delayMinutes ?? 0 : 0); }} />
+        <View style={styles.choiceRow}>
+          <ResponseChoice tone="late" label="Je viens en retard" disabled={isSending} selected={delayOpen}
+            icon={<Clock3 size={24} color={colors.yellow} strokeWidth={2.8} />} onPress={toggleDelayEditor} />
+          <ResponseChoice tone="no" label="Je ne peux pas" disabled={isSending}
+            selected={isEditingDecision && currentResponse?.responseStatus === "no"}
+            icon={<X size={24} color="#FF8A8A" strokeWidth={3.2} />} onPress={() => { void answer("no"); }} />
+        </View>
+        {hasAnswered ? <AppButton title="Garder ma réponse" onPress={() => { setIsEditingDecision(false); setDelayOpen(false); setResponseError(null); }} disabled={isSending} variant="secondary" /> : null}
+      </Animated.View> : null}
       {canRespond && hasAnswered && !isEditingDecision ? <AppButton title="Modifier ma réponse" onPress={() => { setIsEditingDecision(true); setDelayOpen(false); setResponseError(null); }} disabled={isSending} variant="secondary" /> : null}
       {responseError !== null && canRespond ? <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.error}>Réponse impossible : {responseError}</Text> : null}
-      {canRespond && currentResponse?.responseStatus === "yes" && !isEditingDecision ? <View style={styles.section}>
-        <AppButton title={delayOpen ? "Fermer le retard" : (currentResponse.delayMinutes ?? 0) > 0 ? "Modifier mon retard" : "Signaler un retard"} variant="secondary" disabled={isSending} onPress={() => { setDelayText(String(currentResponse.delayMinutes ?? 0)); setAdvanceRequestText(currentResponse.advanceRequest ?? ""); setDelayOpen(!delayOpen); setResponseError(null); }} icon={<Clock3 size={18} color={colors.ink} />} />
-        {delayOpen ? <>
-          <TextField label="Retard en minutes" accessibilityLabel="Retard en minutes" value={delayText} onChangeText={setDelayText} keyboardType="number-pad" editable={!isSending} />
-          <Text style={styles.copy}>0 minute pour retirer le retard et la demande associée.</Text>
-          {Number(delayText) > 0 ? <>
-            <TextField label="Quelque chose à te prendre ? (facultatif)" accessibilityLabel="Demande à l’organisateur" value={advanceRequestText}
-              onChangeText={setAdvanceRequestText} editable={!isSending} multiline maxLength={advanceRequestMaxLength}
-              autoCapitalize="sentences" style={styles.requestInput} placeholder="Ex. Prends-moi une bière et un plateau de charcuterie." />
-            <Text style={styles.copy}>L’organisateur recevra une notification pour ta nouvelle demande. {advanceRequestText.length}/{advanceRequestMaxLength}</Text>
-          </> : null}
-          <AppButton title="Enregistrer mon retard" onPress={saveDelay} loading={isSending} />
-        </> : null}
-      </View> : null}
+      {canRespond && currentResponse?.responseStatus === "yes" && !isEditingDecision ? <AppButton
+        title={delayOpen ? "Fermer le retard" : (currentResponse.delayMinutes ?? 0) > 0 ? "Modifier mon retard" : "Signaler un retard"}
+        variant="secondary" disabled={isSending} onPress={toggleDelayEditor} icon={<Clock3 size={18} color={colors.ink} />} /> : null}
+      {canRespond && delayOpen ? <DelayEditor delayText={delayText} advanceRequestText={advanceRequestText} sending={isSending}
+        onDelayTextChange={setDelayText} onAdvanceRequestChange={setAdvanceRequestText} onSave={saveDelay} /> : null}
       {myResponse === undefined ? <Text style={styles.copy}>Cette invitation ne contient aucune réponse à ton nom.</Text> : null}
       <PlaceVenuePanel invitationId={invitation.data.id} title={invitation.data.placeName} address={invitation.data.placeAddress} latitude={invitation.data.latitude} longitude={invitation.data.longitude} showTransportActions={!cancelled && !expired} />
     </> : null}
@@ -150,12 +190,9 @@ function formatCurrentResponse(status: "pending" | "yes" | "no" | undefined, del
 
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
-  requestInput: { minHeight: 96, paddingVertical: spacing.sm, textAlignVertical: "top" },
+  choiceRow: { flexDirection: "row", gap: spacing.sm },
   sectionTitle: { color: colors.text, fontSize: 17, lineHeight: 22, fontWeight: "800" },
   copy: { color: colors.muted, fontSize: 14, lineHeight: 20, fontWeight: "600" },
-  error: { color: colors.red, fontSize: 14, lineHeight: 20, fontWeight: "700" },
-  closed: { borderRadius: radii.md, borderWidth: borders.regular, borderColor: colors.border, backgroundColor: colors.redSoft, padding: spacing.md, gap: spacing.xs },
-  current: { borderRadius: radii.md, backgroundColor: colors.blueSoft, borderWidth: borders.regular, borderColor: colors.border, padding: spacing.md, gap: spacing.xs },
-  label: { color: colors.text, fontSize: 12, lineHeight: 16, fontWeight: "800" },
-  currentValue: { color: colors.text, fontSize: 20, lineHeight: 26, fontWeight: "800" }
+  error: { color: "#FF8A8A", fontSize: 14, lineHeight: 20, fontWeight: "700" },
+  label: { color: colors.muted, fontSize: 12, lineHeight: 16, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase" }
 });

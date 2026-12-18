@@ -23,18 +23,20 @@ export default function RootLayout() {
           <Stack
             screenOptions={{
               headerBackTitle: "Retour",
-              headerTintColor: colors.ink,
+              headerTintColor: colors.text,
               headerShadowVisible: false,
+              headerTransparent: true,
+              headerBlurEffect: "systemChromeMaterialDark",
               headerRight: () => isAuthenticated ? <ProfileHeaderButton /> : null,
               headerStyle: {
-                backgroundColor: colors.background
+                backgroundColor: "transparent"
               },
               headerTitleStyle: {
-                color: colors.ink,
-                fontWeight: "900"
+                color: colors.text,
+                fontWeight: "700"
               },
-              animation: "fade_from_bottom",
-              animationDuration: 260,
+              animation: "slide_from_right",
+              animationDuration: 320,
               gestureEnabled: true,
               contentStyle: {
                 backgroundColor: colors.background

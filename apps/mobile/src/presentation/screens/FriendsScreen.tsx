@@ -1,11 +1,13 @@
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { Check, UserPlus, Users } from "lucide-react-native";
-import { AppButton } from "@/presentation/components/AppButton";
-import { EmptyState } from "@/presentation/components/EmptyState";
-import { ListRow } from "@/presentation/components/ListRow";
+import { FriendRow } from "@/presentation/components/FriendRow";
+import { GlassEmptyState } from "@/presentation/components/GlassEmptyState";
 import { PageHeader } from "@/presentation/components/PageHeader";
+import { PillAction } from "@/presentation/components/PillAction";
+import { QuickActionTile } from "@/presentation/components/QuickActionTile";
 import { Screen } from "@/presentation/components/Screen";
+import { SectionHeading } from "@/presentation/components/SectionHeading";
 import {
   useAcceptFriendRequest,
   useFriends,
@@ -14,88 +16,75 @@ import {
 } from "@/presentation/hooks/useFriends";
 import { colors, spacing } from "@/shared/theme";
 
+function friendCountLabel(count: number | undefined) {
+  if (count === undefined) return "Chargement";
+  return count > 1 ? `${count} amis` : `${count} ami`;
+}
+
 export function FriendsScreen() {
   const friends = useFriends();
   const receivedRequests = useReceivedFriendRequests();
   const sentRequests = useSentFriendRequests();
   const acceptFriendRequest = useAcceptFriendRequest();
+  const received = receivedRequests.data ?? [];
+  const sent = sentRequests.data ?? [];
+  const isLoading = friends.isLoading || receivedRequests.isLoading || sentRequests.isLoading;
+  const hasNothing = friends.data?.length === 0 && received.length === 0 && sent.length === 0;
 
   return (
     <Screen>
-      <PageHeader
-        eyebrow="Réseau"
-        title="Amis"
-        subtitle={friends.data !== undefined ? `${friends.data.length} ami(s)` : "Chargement"}
-        tone="yellow"
-        compact
-      />
-      <AppButton
-        title="Mes groupes"
-        onPress={() => router.push("/friends/groups")}
-        variant="secondary"
-        icon={<Users size={18} color={colors.ink} strokeWidth={3} />}
-      />
-      <AppButton
-        title="Ajouter un ami"
-        onPress={() => router.push("/friends/add")}
-        variant="success"
-        icon={<UserPlus size={18} color={colors.ink} strokeWidth={3} />}
-      />
-      {friends.isLoading ? <ActivityIndicator color={colors.primary} /> : null}
-      {receivedRequests.isLoading ? <ActivityIndicator color={colors.primary} /> : null}
-      {sentRequests.isLoading ? <ActivityIndicator color={colors.primary} /> : null}
-      {receivedRequests.data !== undefined && receivedRequests.data.length > 0 ? (
+      <PageHeader eyebrow="Réseau" title="Amis" subtitle={friendCountLabel(friends.data?.length)} compact />
+      <View style={styles.actions}>
+        <QuickActionTile label="Ajouter un ami" icon={UserPlus} highlighted onPress={() => router.push("/friends/add")} />
+        <QuickActionTile label="Mes groupes" icon={Users} onPress={() => router.push("/friends/groups")} />
+      </View>
+      {isLoading ? <ActivityIndicator accessibilityLabel="Chargement des amis" color={colors.primary} /> : null}
+      {received.length > 0 ? (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Demandes reçues</Text>
-          {receivedRequests.data.map((request) => (
-            <View key={request.id} style={styles.requestRow}>
-              <ListRow title={request.requester.pseudo} subtitle={request.requester.publicTag} />
-              <AppButton
-                title="Accepter"
-                onPress={() => acceptFriendRequest.mutate(request.id)}
-                loading={acceptFriendRequest.isPending && acceptFriendRequest.variables === request.id}
-                variant="success"
-                icon={<Check size={18} color={colors.ink} strokeWidth={3} />}
-              />
-            </View>
-          ))}
-        </View>
-      ) : null}
-      {sentRequests.data !== undefined && sentRequests.data.length > 0 ? (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Demandes en attente</Text>
-          {sentRequests.data.map((request) => (
-            <ListRow
+          <SectionHeading title="Demandes reçues" count={received.length} />
+          {received.map((request) => (
+            <FriendRow
               key={request.id}
-              title={request.addressee.pseudo}
-              subtitle={`${request.addressee.publicTag} · En attente`}
+              pseudo={request.requester.pseudo}
+              publicTag={request.requester.publicTag}
+              highlighted
+              right={
+                <PillAction
+                  label="Accepter"
+                  accessibilityLabel={`Accepter la demande de ${request.requester.pseudo}`}
+                  onPress={() => acceptFriendRequest.mutate(request.id)}
+                  loading={acceptFriendRequest.isPending && acceptFriendRequest.variables === request.id}
+                  icon={<Check size={16} color={colors.onAccent} strokeWidth={3.2} />}
+                />
+              }
             />
           ))}
         </View>
       ) : null}
-      {friends.data?.length === 0 &&
-      (receivedRequests.data?.length ?? 0) === 0 &&
-      (sentRequests.data?.length ?? 0) === 0 ? (
-        <EmptyState title="Aucun ami" subtitle="Ajoute un identifiant public pour envoyer tes invitations." />
+      {sent.length > 0 ? (
+        <View style={styles.section}>
+          <SectionHeading title="Demandes en attente" count={sent.length} />
+          {sent.map((request) => (
+            <FriendRow key={request.id} pseudo={request.addressee.pseudo} publicTag={request.addressee.publicTag} caption={`${request.addressee.publicTag} · En attente`} />
+          ))}
+        </View>
       ) : null}
-      {friends.data?.map((friend) => (
-        <ListRow key={friend.id} title={friend.pseudo} subtitle={friend.publicTag} />
-      ))}
+      {hasNothing ? (
+        <GlassEmptyState icon={UserPlus} title="Aucun ami pour l’instant" subtitle="Ajoute un identifiant public ou partage ton QR code pour envoyer tes invitations." />
+      ) : null}
+      {friends.data !== undefined && friends.data.length > 0 ? (
+        <View style={styles.section}>
+          <SectionHeading title="Mes amis" count={friends.data.length} />
+          {friends.data.map((friend) => (
+            <FriendRow key={friend.id} pseudo={friend.pseudo} publicTag={friend.publicTag} />
+          ))}
+        </View>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    gap: spacing.sm
-  },
-  sectionTitle: {
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: "900",
-    textTransform: "uppercase"
-  },
-  requestRow: {
-    gap: spacing.sm
-  }
+  actions: { flexDirection: "row", gap: spacing.sm },
+  section: { gap: spacing.sm }
 });
