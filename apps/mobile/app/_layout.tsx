@@ -1,4 +1,5 @@
 import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold, useFonts } from "@expo-google-fonts/space-grotesk";
+import type { ComponentProps } from "react";
 import { Stack } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { AppNavigation, ProfileHeaderButton } from "@/presentation/components/AppNavigation";
@@ -57,11 +58,11 @@ export default function RootLayout() {
               <Stack.Screen name="auth/register" options={{ headerShown: false }} />
             </Stack.Protected>
             <Stack.Protected guard={isAuthenticated}>
-              <Stack.Screen name="home" options={{ title: "Proposer", headerBackVisible: false, headerLeft: () => null }} />
+              <Stack.Screen name="home" options={modalOptions("Proposer")} />
               <Stack.Screen name="sorties" options={{ title: "Sorties", headerBackVisible: false, headerLeft: () => null }} />
-              <Stack.Screen name="profile" options={{ title: "Profil", headerRight: () => null }} />
+              <Stack.Screen name="profile" options={modalOptions("Profil")} />
               <Stack.Screen name="friends/index" options={{ title: "Amis", headerBackVisible: false, headerLeft: () => null }} />
-              <Stack.Screen name="friends/add" options={{ title: "Ajouter" }} />
+              <Stack.Screen name="friends/add" options={modalOptions("Ajouter un ami")} />
               <Stack.Screen name="friends/groups/index" options={{ title: "Groupes" }} />
               <Stack.Screen name="friends/groups/[id]" options={{ title: "Modifier le groupe" }} />
               <Stack.Screen name="invitations/created/index" options={{ title: "Créées" }} />
@@ -75,6 +76,12 @@ export default function RootLayout() {
       </View>
     </QueryClientProvider>
   );
+}
+
+type ScreenOptions = NonNullable<ComponentProps<typeof Stack.Screen>["options"]>;
+
+function modalOptions(title: string): ScreenOptions {
+  return { title, presentation: "modal", animation: "slide_from_bottom", headerRight: () => null, headerBackVisible: false, headerLeft: () => null };
 }
 
 const styles = StyleSheet.create({

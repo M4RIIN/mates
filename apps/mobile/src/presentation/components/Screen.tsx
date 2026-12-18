@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import {
   Keyboard,
@@ -11,7 +11,6 @@ import {
   useWindowDimensions,
   View
 } from "react-native";
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuthStore } from "@/infrastructure/storage/auth-store";
 import { colors, layout, spacing } from "@/shared/theme";
@@ -27,17 +26,12 @@ export function Screen({ children, scroll = true, contentStyle, dismissKeyboardO
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const isAuthenticated = useAuthStore((state) => state.token !== null);
-  const hasSidebar = width >= layout.sidebarBreakpoint;
-  const dockClearance = isAuthenticated && !hasSidebar ? layout.tabBarHeight + Math.max(insets.bottom, spacing.sm) + spacing.md : spacing.xl;
+  const dockClearance = isAuthenticated ? layout.tabBarHeight + Math.max(insets.bottom, spacing.sm) + spacing.md : spacing.xl;
   const responsiveContentStyle = width <= layout.compactWidth ? styles.contentCompact : width >= layout.tabletWidth ? styles.contentWide : null;
-  const entrance = FadeInDown.duration(420).easing(Easing.out(Easing.cubic)).springify().damping(18);
   const body = (
-    <Animated.View
-      entering={entrance}
-      style={[styles.content, responsiveContentStyle, { paddingBottom: dockClearance }, contentStyle]}
-    >
+    <View style={[styles.content, responsiveContentStyle, { paddingBottom: dockClearance }, contentStyle]}>
       {children}
-    </Animated.View>
+    </View>
   );
   const dismissible = dismissKeyboardOnPress ? (
     <TouchableWithoutFeedback accessible={false} onPress={Keyboard.dismiss}>
@@ -47,7 +41,7 @@ export function Screen({ children, scroll = true, contentStyle, dismissKeyboardO
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <AuroraBackdrop width={width} />
+      <Backdrop width={width} />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.keyboardArea}>
         {scroll ? (
           <ScrollView
@@ -69,26 +63,14 @@ export function Screen({ children, scroll = true, contentStyle, dismissKeyboardO
   );
 }
 
-function AuroraBackdrop({ width }: { width: number }) {
-  const drift = useSharedValue(0);
-
-  useEffect(() => {
-    drift.value = withRepeat(withTiming(1, { duration: 9000, easing: Easing.inOut(Easing.sin) }), -1, true);
-  }, [drift]);
-
-  const blueStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: drift.value * 36 }, { translateY: drift.value * 24 }, { scale: 1 + drift.value * 0.12 }]
-  }));
-  const cyanStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: drift.value * -30 }, { translateY: drift.value * -28 }, { scale: 1.08 - drift.value * 0.1 }]
-  }));
+function Backdrop({ width }: { width: number }) {
   const orbSize = Math.max(width, 360) * 0.9;
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <LinearGradient colors={["#15100B", colors.background, "#050506"]} style={StyleSheet.absoluteFill} />
-      <Animated.View style={[styles.orb, styles.orbPrimary, { width: orbSize, height: orbSize, borderRadius: orbSize / 2 }, blueStyle]} />
-      <Animated.View style={[styles.orb, styles.orbAmber, { width: orbSize * 0.8, height: orbSize * 0.8, borderRadius: orbSize * 0.4 }, cyanStyle]} />
+      <View style={[styles.orb, styles.orbPrimary, { width: orbSize, height: orbSize, borderRadius: orbSize / 2 }]} />
+      <View style={[styles.orb, styles.orbAmber, { width: orbSize * 0.8, height: orbSize * 0.8, borderRadius: orbSize * 0.4 }]} />
     </View>
   );
 }
