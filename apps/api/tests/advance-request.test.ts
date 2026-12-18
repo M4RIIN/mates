@@ -32,8 +32,8 @@ describe("advance request contract and notification destination", () => {
   });
   it("opens the organizer's detail while preserving received-invitation destinations", () => {
     const id = randomUUID();
-    expect(invitationNotificationRoute("invitation.advance_requested", id)).toEqual({ pathname: "/invitations/created/[id]", params: { id } });
-    for (const type of ["invitation.created", "invitation.cancelled"]) expect(invitationNotificationRoute(type, id)?.pathname).toBe("/invitations/received/[id]");
+    expect(invitationNotificationRoute("invitation.advance_requested", id)).toEqual({ pathname: "/plan/[id]", params: { id } });
+    for (const type of ["invitation.created", "invitation.cancelled"]) expect(invitationNotificationRoute(type, id)?.pathname).toBe("/plan/[id]");
     expect(invitationNotificationRoute("invitation.advance_requested", "bad-id")).toBeNull();
     expect(invitationNotificationRoute("unknown", id)).toBeNull();
   });
