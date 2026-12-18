@@ -12,6 +12,7 @@ import { useActiveCreatedInvitation } from "@/presentation/hooks/useInvitations"
 import { Button } from "@/presentation/ui/Button";
 import { Gutter } from "@/presentation/ui/Gutter";
 import { Notice } from "@/presentation/ui/Notice";
+import { placeMapBackdrop } from "@/presentation/ui/PlaceMap";
 import { Screen } from "@/presentation/ui/Screen";
 import { Txt } from "@/presentation/ui/Txt";
 import { spacing } from "@/shared/theme";
@@ -21,6 +22,7 @@ import { TimeSection } from "./TimeSection";
 import { usePublishPlan } from "./usePublishPlan";
 
 const maxInvitees = 100;
+const mapHeight = 220;
 
 function plural(count: number, one: string, many: string) {
   return count > 1 ? many : one;
@@ -123,7 +125,12 @@ export function ComposerScreen() {
   );
 
   return (
-    <Screen back label="Proposer" footer={footer}>
+    <Screen
+      back
+      label="Proposer"
+      footer={footer}
+      backdrop={placeMapBackdrop(place, mapHeight)}
+    >
       <Gutter label="01"><PlaceSection query={query} selected={place} onQueryChange={changeQuery} onSelect={selectPlace} onClear={clearPlace} /></Gutter>
       <Gutter label="02"><TimeSection minute={timeMinute} now={now} onChange={setMinute} /></Gutter>
       <Gutter label="03">

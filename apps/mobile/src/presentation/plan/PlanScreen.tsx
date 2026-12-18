@@ -14,6 +14,7 @@ import { Button } from "@/presentation/ui/Button";
 import { Gutter } from "@/presentation/ui/Gutter";
 import { Hairline } from "@/presentation/ui/Hairline";
 import { Notice } from "@/presentation/ui/Notice";
+import { placeMapBackdrop } from "@/presentation/ui/PlaceMap";
 import { Screen } from "@/presentation/ui/Screen";
 import { Txt } from "@/presentation/ui/Txt";
 import { formatDateTime, formatTime } from "@/shared/date-format";
@@ -23,6 +24,8 @@ import { describeTally, describeTiming, planFromDetails } from "./planModel";
 import { Responses } from "./Responses";
 import { SharePanel } from "./SharePanel";
 import { VenueActions } from "./VenueActions";
+
+const mapHeight = 260;
 
 export function PlanScreen() {
   const id = useRouteId();
@@ -71,7 +74,11 @@ export function PlanScreen() {
     : state === "ended" ? "Terminé. La coordination se ferme deux heures après le rendez-vous." : null;
 
   return (
-    <Screen back label={organizing ? "Ton plan" : "Plan"} onRefresh={() => { void invitation.refetch(); }} refreshing={invitation.isRefetching}>
+    <Screen
+      back
+      label={organizing ? "Ton plan" : "Plan"}
+      backdrop={placeMapBackdrop(details === undefined ? null : { name: details.placeName, latitude: details.latitude, longitude: details.longitude }, mapHeight)}
+      onRefresh={() => { void invitation.refetch(); }} refreshing={invitation.isRefetching}>
       {invitation.isLoading ? <Txt variant="label" tone="soft" accessibilityLiveRegion="polite">Chargement…</Txt> : null}
       {invitation.isError ? (
         <Notice
