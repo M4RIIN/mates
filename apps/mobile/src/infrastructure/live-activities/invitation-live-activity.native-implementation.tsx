@@ -173,7 +173,7 @@ export async function syncCreatedInvitationLiveActivity(invitation: InvitationDe
     return;
   }
 
-  InvitationActivity.start(props, buildCreatedInvitationUrl(invitation.id), new Date(endsAtMs));
+  InvitationActivity.start(props, buildInvitationUrl(invitation.id), new Date(endsAtMs));
   await AsyncStorage.setItem(LIVE_ACTIVITY_STORAGE_KEY, invitation.id);
   scheduleInvitationLiveActivityEnd(invitation.id, endsAtMs);
 }
@@ -224,11 +224,7 @@ function buildCreatedInvitationLiveActivityProps(invitation: InvitationDetailsDt
 }
 
 function buildInvitationUrl(invitationId: string) {
-  return `mates://invitations/received/${invitationId}`;
-}
-
-function buildCreatedInvitationUrl(invitationId: string) {
-  return `mates://invitations/created/${invitationId}`;
+  return `mates://plan/${invitationId}`;
 }
 
 function scheduleInvitationLiveActivityEnd(invitationId: string, endsAtMs: number) {
