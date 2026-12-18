@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react-native";
+import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated";
 import { GlassSurface } from "@/presentation/components/GlassSurface";
@@ -13,13 +14,14 @@ type InvitationCardProps = {
   subtitle: string;
   badge?: StatusBadge | undefined;
   index?: number;
+  actions?: ReactNode;
   onPress: () => void;
 };
 
 const maxStaggeredItems = 8;
 const staggerStepMs = 45;
 
-export function InvitationCard({ title, dateLabel, subtitle, badge, index = 0, onPress }: InvitationCardProps) {
+export function InvitationCard({ title, dateLabel, subtitle, badge, index = 0, actions, onPress }: InvitationCardProps) {
   const delay = Math.min(index, maxStaggeredItems) * staggerStepMs;
   const badgeText = badge === undefined ? "" : `, ${badge.label}`;
 
@@ -45,6 +47,7 @@ export function InvitationCard({ title, dateLabel, subtitle, badge, index = 0, o
           <ChevronRight size={20} color={colors.muted} strokeWidth={2.4} />
         </GlassSurface>
       </PressableScale>
+      {actions !== undefined ? <View style={styles.actions}>{actions}</View> : null}
     </Animated.View>
   );
 }
@@ -58,6 +61,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md
   },
+  actions: { paddingTop: spacing.xs },
   texts: { flex: 1, gap: spacing.xxs },
   date: { color: "#FFB066", fontSize: 13, lineHeight: 17, fontWeight: "800", letterSpacing: 0.2 },
   title: { color: colors.text, fontSize: 18, lineHeight: 23, fontWeight: "800", letterSpacing: -0.3 },

@@ -3,8 +3,6 @@ import { isPendingOpenInvitation } from "@/domain/invitation/status";
 import { guestCount, receivedStatusBadge, type StatusBadge } from "@/presentation/components/invitation/invitationLabels";
 import type { useCreatedInvitations, useReceivedInvitations } from "@/presentation/hooks/useInvitations";
 
-export type OutingFilter = "all" | "pending" | "created" | "received";
-
 type ReceivedInvitation = NonNullable<ReturnType<typeof useReceivedInvitations>["data"]>[number];
 type CreatedInvitation = NonNullable<ReturnType<typeof useCreatedInvitations>["data"]>[number];
 type Invitation = ReceivedInvitation | CreatedInvitation;
@@ -15,10 +13,6 @@ export type OutingRow = {
   subtitle: string;
   badge: StatusBadge;
 };
-
-export function parseOutingFilter(parameter: string | undefined): OutingFilter {
-  return parameter === "pending" || parameter === "created" || parameter === "received" ? parameter : "all";
-}
 
 function receivedRow(invitation: ReceivedInvitation, now: Date): OutingRow {
   return {
@@ -46,11 +40,9 @@ function byScheduledAt(direction: 1 | -1) {
   return (left: OutingRow, right: OutingRow) => direction * (Date.parse(left.invitation.scheduledAt) - Date.parse(right.invitation.scheduledAt));
 }
 
-export function buildOutingRows(filter: OutingFilter, received: ReceivedInvitation[], created: CreatedInvitation[], now: Date): OutingRow[] {
-  const receivedRows = received
-    .filter((invitation) => filter !== "created" && (filter !== "pending" || isPendingOpenInvitation(invitation, now)))
-    .map((invitation) => receivedRow(invitation, now));
-  const createdRows = filter === "all" || filter === "created" ? created.map(createdRow) : [];
+export function buildOutingRows(received: ReceivedInvitation[], created: CreatedInvitation[], now: Date): OutingRow[] {
+  const createdRows = created.map(createdRow);
+  const receivedRows = received.map((invitation) => receivedRow(invitation, now));
   return [...createdRows, ...receivedRows.filter((row) => !createdRows.some((entry) => entry.invitation.id === row.invitation.id))];
 }
 
