@@ -65,9 +65,7 @@ export const layout = {
   maxWidth: 720,
   compactWidth: 390,
   tabletWidth: 720,
-  tabBarHeight: 74,
-  sidebarBreakpoint: 1024,
-  sidebarWidth: 88
+  tabBarHeight: 74
 } as const;
 
 export const motion = {
