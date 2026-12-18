@@ -1,7 +1,9 @@
 import { Redirect } from "expo-router";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useAuthStore } from "@/infrastructure/storage/auth-store";
-import { colors } from "@/shared/theme";
+import { GlassOrb } from "@/presentation/screens/auth/GlassOrb";
+import { ThinProgress } from "@/presentation/screens/auth/ThinProgress";
+import { colors, spacing } from "@/shared/theme";
 
 export default function IndexRoute() {
   const token = useAuthStore((state) => state.token);
@@ -10,7 +12,8 @@ export default function IndexRoute() {
   if (!hasHydrated) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color={colors.primary} />
+        <GlassOrb />
+        <ThinProgress active />
       </View>
     );
   }
@@ -23,6 +26,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    gap: spacing.lg,
     backgroundColor: colors.background
   }
 });

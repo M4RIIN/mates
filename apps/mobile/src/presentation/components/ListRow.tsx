@@ -1,7 +1,9 @@
-import { useRef, type ReactNode } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import type { ReactNode } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
-import { borders, colors, radii, spacing } from "@/shared/theme";
+import { GlassSurface } from "@/presentation/components/GlassSurface";
+import { PressableScale } from "@/presentation/components/PressableScale";
+import { colors, radii, spacing } from "@/shared/theme";
 
 type ListRowProps = {
   title: string;
@@ -11,93 +13,38 @@ type ListRowProps = {
 };
 
 export function ListRow({ title, subtitle, right, onPress }: ListRowProps) {
-  const scale = useRef(new Animated.Value(1)).current;
   const isInteractive = onPress !== undefined;
 
-  function setPressed(pressed: boolean) {
-    if (!isInteractive) {
-      return;
-    }
-
-    Animated.spring(scale, {
-      toValue: pressed ? 0.992 : 1,
-      speed: 24,
-      bounciness: 3,
-      useNativeDriver: true
-    }).start();
-  }
-
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole={isInteractive ? "button" : "text"}
       disabled={!isInteractive}
+      haptic="tap"
+      pressedScale={0.975}
       onPress={onPress}
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
     >
-      <Animated.View style={[styles.row, { transform: [{ scale }] }]}>
-        <View style={styles.marker}>
-          <View style={styles.markerDot} />
-        </View>
+      <GlassSurface radius={radii.lg} interactive={isInteractive} style={styles.row}>
         <View style={styles.texts}>
           <Text style={styles.title}>{title}</Text>
           {subtitle !== undefined ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </View>
-        {right ?? (isInteractive ? <ChevronRight size={20} color={colors.ink} strokeWidth={3} /> : null)}
-      </Animated.View>
-    </Pressable>
+        {right ?? (isInteractive ? <ChevronRight size={20} color={colors.muted} strokeWidth={2.4} /> : null)}
+      </GlassSurface>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: 72,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
-    borderWidth: borders.regular,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.sm,
+    minHeight: 68,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: spacing.md,
-    shadowColor: colors.ink,
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.07,
-    shadowRadius: 0,
-    elevation: 2
+    gap: spacing.md
   },
-  marker: {
-    width: 12,
-    height: 48,
-    borderRadius: radii.sm,
-    backgroundColor: colors.primary,
-    borderWidth: borders.regular,
-    borderColor: colors.border,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  markerDot: {
-    width: 6,
-    height: 18,
-    borderRadius: 3,
-    backgroundColor: colors.yellow
-  },
-  texts: {
-    flex: 1,
-    gap: spacing.xxs
-  },
-  title: {
-    color: colors.text,
-    fontWeight: "900",
-    fontSize: 17,
-    lineHeight: 22
-  },
-  subtitle: {
-    color: colors.muted,
-    fontSize: 14,
-    lineHeight: 19,
-    fontWeight: "600"
-  },
+  texts: { flex: 1, gap: spacing.xxs },
+  title: { color: colors.text, fontWeight: "700", fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
+  subtitle: { color: colors.muted, fontSize: 14, lineHeight: 19, fontWeight: "500" }
 });
