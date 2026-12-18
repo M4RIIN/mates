@@ -1,6 +1,9 @@
-import { useRef, type ReactNode } from "react";
-import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from "react-native";
-import { borders, colors, radii, spacing } from "@/shared/theme";
+import type { ReactNode } from "react";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { GlassSurface } from "@/presentation/components/GlassSurface";
+import { PressableScale } from "@/presentation/components/PressableScale";
+import { colors, radii, shadows, spacing } from "@/shared/theme";
 
 type ButtonVariant = "primary" | "secondary" | "danger" | "success";
 
@@ -14,6 +17,12 @@ type AppButtonProps = {
   icon?: ReactNode;
 };
 
+const solidGradients: Record<Exclude<ButtonVariant, "secondary">, readonly [string, string]> = {
+  primary: ["#FF8800", "#FF5500"],
+  danger: ["#E5484D", "#C42B31"],
+  success: ["#FFE45C", "#F2B705"]
+};
+
 export function AppButton({
   title,
   onPress,
@@ -24,55 +33,76 @@ export function AppButton({
   icon
 }: AppButtonProps) {
   const isDisabled = disabled || loading;
-  const usesDarkText = variant === "secondary" || variant === "success";
-  const scale = useRef(new Animated.Value(1)).current;
-
-  function animatePress(toValue: number) {
-    Animated.spring(scale, {
-      toValue,
-      speed: 24,
-      bounciness: 4,
-      useNativeDriver: true
-    }).start();
-  }
+  const isGlass = variant === "secondary";
+  const textColor = variant === "danger" ? colors.white : colors.onAccent;
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
+      haptic={variant === "danger" ? "press" : "tap"}
       onPress={onPress}
-      onPressIn={() => {
-        if (!isDisabled) {
-          animatePress(0.985);
-        }
-      }}
-      onPressOut={() => {
-        animatePress(1);
-      }}
-      style={styles.pressable}
+      pressedScale={big ? 0.975 : 0.96}
+      containerStyle={styles.pressable}
+      style={[{ borderRadius: big ? radii.xl : radii.lg }, isDisabled ? styles.disabled : null, !isGlass && !isDisabled ? glowFor(variant) : null]}
     >
-      <Animated.View
-        style={[
-          styles.button,
-          styles[variant],
-          big ? styles.big : null,
-          isDisabled ? styles.disabled : null,
-          { transform: [{ scale }] }
-        ]}
+      <ButtonBody
+        isGlass={isGlass}
+        variant={variant}
+        big={big}
       >
         {loading ? (
-          <ActivityIndicator color={usesDarkText ? colors.ink : colors.white} />
+          <ActivityIndicator color={textColor} />
         ) : (
           <View style={[styles.content, big ? styles.bigContent : null]}>
             {icon}
-            <Text style={[styles.title, usesDarkText ? styles.titleDark : null, big ? styles.bigTitle : null]}>
-              {title}
-            </Text>
+            <Text style={[styles.title, { color: textColor }, big ? styles.bigTitle : null]}>{title}</Text>
           </View>
         )}
-      </Animated.View>
-    </Pressable>
+      </ButtonBody>
+    </PressableScale>
+  );
+}
+
+function glowFor(variant: ButtonVariant) {
+  if (variant === "danger") {
+    return { ...shadows.glow, shadowColor: colors.red };
+  }
+  if (variant === "success") {
+    return { ...shadows.glow, shadowColor: colors.yellow, shadowOpacity: 0.35 };
+  }
+  return shadows.glow;
+}
+
+type ButtonBodyProps = {
+  isGlass: boolean;
+  variant: ButtonVariant;
+  big: boolean;
+  children: ReactNode;
+};
+
+function ButtonBody({ isGlass, variant, big, children }: ButtonBodyProps) {
+  const sizeStyle = big ? styles.big : styles.button;
+
+  if (isGlass) {
+    return (
+      <GlassSurface radius={radii.lg} interactive style={sizeStyle}>
+        {children}
+      </GlassSurface>
+    );
+  }
+
+  return (
+    <LinearGradient
+      colors={solidGradients[variant as Exclude<ButtonVariant, "secondary">]}
+      start={{ x: 0.1, y: 0 }}
+      end={{ x: 0.9, y: 1 }}
+      style={[sizeStyle, styles.solid]}
+    >
+      <View style={styles.sheen} pointerEvents="none" />
+      {children}
+    </LinearGradient>
   );
 }
 
@@ -82,18 +112,24 @@ const styles = StyleSheet.create({
   },
   button: {
     minHeight: 56,
-    borderRadius: radii.md,
-    borderWidth: borders.regular,
-    borderColor: colors.border,
+    borderRadius: radii.lg,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    shadowColor: colors.ink,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 0,
-    elevation: 3
+    paddingVertical: spacing.sm
+  },
+  solid: {
+    overflow: "hidden",
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: "rgba(255,255,255,0.55)"
+  },
+  sheen: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: "50%",
+    backgroundColor: "rgba(255,255,255,0.16)"
   },
   content: {
     flexDirection: "row",
@@ -108,44 +144,29 @@ const styles = StyleSheet.create({
     width: "100%"
   },
   title: {
-    color: colors.white,
-    fontWeight: "900",
-    fontSize: 16,
-    lineHeight: 20,
+    fontWeight: "800",
+    fontSize: 17,
+    lineHeight: 22,
     textAlign: "center",
+    letterSpacing: -0.2,
     flexShrink: 1,
     minWidth: 0
-  },
-  titleDark: {
-    color: colors.ink
   },
   bigTitle: {
     fontSize: 28,
     lineHeight: 32,
-    textAlign: "left"
-  },
-  primary: {
-    backgroundColor: colors.primary
-  },
-  secondary: {
-    backgroundColor: colors.surface
-  },
-  danger: {
-    backgroundColor: colors.red
-  },
-  success: {
-    backgroundColor: colors.yellow
+    textAlign: "left",
+    letterSpacing: -0.6
   },
   big: {
     width: "100%",
     minHeight: 134,
-    borderRadius: radii.md,
+    borderRadius: radii.xl,
     alignSelf: "stretch",
-    marginVertical: spacing.sm,
     padding: spacing.lg,
     justifyContent: "flex-end"
   },
   disabled: {
-    opacity: 0.48
+    opacity: 0.42
   }
 });

@@ -1,6 +1,8 @@
 import { getAnalyticsBrowserId } from "@/infrastructure/storage/analytics-browser-id";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text } from "react-native";
+import Animated, { FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated";
+import { Check, X } from "lucide-react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
@@ -13,11 +15,15 @@ import { useAuthStore } from "@/infrastructure/storage/auth-store";
 import { Screen } from "@/presentation/components/Screen";
 import { PageHeader } from "@/presentation/components/PageHeader";
 import { AppButton } from "@/presentation/components/AppButton";
+import { GlassPanel } from "@/presentation/components/invitation/GlassPanel";
+import { ResponseChoice } from "@/presentation/components/invitation/ResponseChoice";
+import { ResponseConfirmation } from "@/presentation/components/invitation/ResponseConfirmation";
 import { TextField } from "@/presentation/components/TextField";
 import { LoginScreen } from "./LoginScreen";
 import { getErrorMessage } from "@/presentation/hooks/useErrorMessage";
 import { formatDateTime } from "@/shared/date-format";
-import { colors, spacing, borders, radii } from "@/shared/theme";
+import { haptics } from "@/shared/haptics";
+import { colors, spacing } from "@/shared/theme";
 
 export function SharedInvitationScreen() {
   const params = useLocalSearchParams<{ token?: string | string[] }>();
@@ -76,49 +82,63 @@ function SharedInvitationContent({ token }: { token: string }) {
       const analyticsBrowserId = await getAnalyticsBrowserId();
       const saved = await api.respondAsGuest(token, { guestKey, name: name.trim(), status, ...(analyticsBrowserId !== undefined ? { analyticsBrowserId } : {}) });
       setResponse(saved); setName(saved.name); setEditing(false);
-    } catch (e) { setError(getErrorMessage(e)); }
+      haptics.success();
+    } catch (e) { haptics.error(); setError(getErrorMessage(e)); }
     finally { inFlight.current = false; setSaving(false); void invitation.refetch(); }
   }
 
   if (login && authToken === null) return <LoginScreen returnTo="/home" returnHint="Après connexion ou inscription, prépare ta prochaine sortie. Ta réponse précédente reste enregistrée." />;
+  const nameTooShort = name.trim().length < 2;
+  const formVisible = !closed && guestKey !== null && (response === null || editing);
   return <Screen>
     <PageHeader eyebrow="Mates" title="Tu viens ?" subtitle="Réponds à la sortie, sans compte ni installation." compact />
     {!valid ? <Text accessibilityRole="alert" style={styles.error}>Ce lien d’invitation est invalide.</Text> : null}
-    {invitation.isLoading ? <ActivityIndicator color={colors.primary} /> : null}
-    {invitation.isError ? <View style={styles.panel}><Text accessibilityRole="alert" style={styles.error}>{getErrorMessage(invitation.error)}</Text>{!unavailable ? <AppButton title="Réessayer" variant="secondary" onPress={() => { void invitation.refetch(); }} /> : null}</View> : null}
+    {invitation.isLoading ? <ActivityIndicator accessibilityLabel="Chargement de la sortie" color={colors.primary} /> : null}
+    {invitation.isError ? <GlassPanel tone="danger">
+      <Text accessibilityRole="alert" style={styles.error}>{getErrorMessage(invitation.error)}</Text>
+      {!unavailable ? <AppButton title="Réessayer" variant="secondary" onPress={() => { void invitation.refetch(); }} /> : null}
+    </GlassPanel> : null}
     {invitation.data !== undefined && !invitation.isError ? <>
-      <View style={styles.panel}>
+      <GlassPanel tone="primary">
         <Text accessibilityRole="header" style={styles.title}>{invitation.data.placeName}</Text>
-        <Text style={styles.text}>{formatDateTime(invitation.data.scheduledAt)}</Text>
+        <Text style={styles.date}>{formatDateTime(invitation.data.scheduledAt)}</Text>
         <Text style={styles.text}>Proposée par {invitation.data.creatorPseudo}</Text>
         <Text style={styles.muted}>{invitation.data.placeAddress ?? (invitation.data.showAddress ? "Adresse non renseignée." : "Adresse non partagée : demande-la à l’organisateur.")}</Text>
-      </View>
+      </GlassPanel>
       {state === "ongoing" && !closed ? <Text accessibilityLiveRegion="polite" style={styles.text}>Sortie en cours</Text> : null}
-      {closed ? <Text accessibilityLiveRegion="polite" style={styles.text}>{invitation.data.canceledAt !== null ? "Cette sortie a été annulée." : "Cette sortie est terminée et ne reçoit plus de réponses."}</Text> : null}
+      {closed ? <GlassPanel tone="danger"><Text accessibilityLiveRegion="polite" style={styles.text}>{invitation.data.canceledAt !== null ? "Cette sortie a été annulée." : "Cette sortie est terminée et ne reçoit plus de réponses."}</Text></GlassPanel> : null}
       {loadingIdentity ? <ActivityIndicator accessibilityLabel="Recherche de ta réponse" color={colors.primary} /> : null}
       {error !== null ? <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.error}>{error}</Text> : null}
       {!loadingIdentity && guestKey === null ? <AppButton title="Retrouver ma réponse" onPress={() => setRetry(v => v + 1)} /> : null}
-      {response !== null && !editing ? <View style={styles.panel}>
-        <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.title}>Réponse enregistrée</Text>
-        <Text style={styles.text}>{response.name} · {response.responseStatus === "yes" ? "Tu viens !" : "Tu ne peux pas venir."}</Text>
+      {response !== null && !editing ? <>
+        <ResponseConfirmation kind={response.responseStatus === "yes" ? "yes" : "no"} celebrate headline="Réponse enregistrée"
+          value={response.responseStatus === "yes" ? "Tu viens !" : "Tu ne peux pas venir."} detail={response.name} />
         {!closed ? <AppButton title="Modifier ma réponse" variant="secondary" onPress={() => setEditing(true)} /> : null}
-      </View> : null}
-      {!closed && guestKey !== null && (response === null || editing) ? <View style={styles.panel}>
-        <TextField label="Ton prénom" accessibilityLabel="Ton prénom" autoCapitalize="words" maxLength={40} value={name} onChangeText={setName} editable={!saving} placeholder="Ex. Camille" />
-        {name.trim().length < 2 ? <Text style={styles.muted}>Entre un prénom d’au moins 2 caractères pour répondre.</Text> : null}
-        <AppButton title="Je viens" onPress={() => { void submit("yes"); }} disabled={saving || name.trim().length < 2} loading={saving} />
-        <AppButton title="Je ne peux pas" variant="secondary" onPress={() => { void submit("no"); }} disabled={saving || name.trim().length < 2} />
-      </View> : null}
+      </> : null}
+      {formVisible ? <Animated.View entering={FadeInDown.springify().damping(18)} exiting={FadeOut.duration(140)} layout={LinearTransition.springify().damping(20)} style={styles.form}>
+        <GlassPanel>
+          <TextField label="Ton prénom" accessibilityLabel="Ton prénom" autoCapitalize="words" maxLength={40} value={name} onChangeText={setName} editable={!saving} placeholder="Ex. Camille" />
+          {nameTooShort ? <Text style={styles.muted}>Entre un prénom d’au moins 2 caractères pour répondre.</Text> : null}
+        </GlassPanel>
+        <ResponseChoice featured tone="yes" label="Je viens" loading={saving} disabled={saving || nameTooShort}
+          icon={<Check size={26} color={colors.green} strokeWidth={3.2} />} onPress={() => { void submit("yes"); }} />
+        <ResponseChoice featured tone="no" label="Je ne peux pas" disabled={saving || nameTooShort}
+          icon={<X size={26} color="#FF8A8A" strokeWidth={3.2} />} onPress={() => { void submit("no"); }} />
+      </Animated.View> : null}
       <Text style={styles.muted}>Prénom non vérifié. Ta réponse est mémorisée sur ce navigateur. Un identifiant aléatoire permet aussi d’estimer les participations uniques entre sorties ; seul son hash est conservé en base. Sur un autre appareil, ou après effacement du stockage, tu pourrais apparaître deux fois.</Text>
-      {response !== null ? <View style={styles.panel}><Text style={styles.text}>À toi de proposer la prochaine sortie ?</Text><AppButton title="Organiser ma prochaine sortie" variant="secondary" onPress={() => { if (authToken !== null) router.push("/home"); else setLogin(true); }} /></View> : null}
+      {response !== null ? <GlassPanel tone="warm" delay={120}>
+        <Text style={styles.text}>À toi de proposer la prochaine sortie ?</Text>
+        <AppButton title="Organiser ma prochaine sortie" variant="secondary" onPress={() => { if (authToken !== null) router.push("/home"); else setLogin(true); }} />
+      </GlassPanel> : null}
     </> : null}
   </Screen>;
 }
 
 const styles = StyleSheet.create({
-  panel: { gap: spacing.md, padding: spacing.md, borderWidth: borders.regular, borderColor: colors.border, borderRadius: radii.md, backgroundColor: colors.surface },
-  title: { fontSize: 22, fontWeight: "900", color: colors.text },
-  text: { fontSize: 16, lineHeight: 23, color: colors.text },
+  form: { gap: spacing.sm },
+  title: { fontSize: 26, lineHeight: 31, fontWeight: "800", letterSpacing: -0.6, color: colors.text },
+  date: { fontSize: 16, lineHeight: 22, fontWeight: "800", color: "#FFB066" },
+  text: { fontSize: 16, lineHeight: 23, fontWeight: "600", color: colors.text },
   muted: { fontSize: 13, lineHeight: 19, color: colors.muted },
-  error: { fontSize: 14, lineHeight: 20, color: colors.red }
+  error: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: "#FF8A8A" }
 });
