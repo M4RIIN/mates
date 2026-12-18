@@ -1,1 +1,1 @@
-export { SharedInvitationScreen as default } from "@/presentation/screens/SharedInvitationScreen";
+export { GuestScreen as default } from "@/presentation/guest/GuestScreen";

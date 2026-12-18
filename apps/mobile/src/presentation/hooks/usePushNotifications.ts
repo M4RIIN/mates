@@ -88,7 +88,7 @@ export function useNotificationNavigation() {
       }
 
       if (type === "friend.requested") {
-        router.push("/friends");
+        router.push("/people");
       }
     }
 
