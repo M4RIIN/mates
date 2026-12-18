@@ -20,7 +20,7 @@ import { useGoogleSignIn } from "./auth/useGoogleSignIn";
 WebBrowser.maybeCompleteAuthSession();
 
 const DEFAULT_RETURN_HINT = "Après connexion, retrouve le profil partagé pour envoyer ta demande.";
-const HERO_SUBTITLE = "Retrouve ton crew et lance la prochaine sortie en quelques gestes.";
+const HERO_SUBTITLE = "Un lieu, une heure, tes amis.";
 
 type LoginScreenProps = {
   returnTo?: Href;
@@ -63,7 +63,7 @@ export function LoginScreen({ returnTo, returnHint = DEFAULT_RETURN_HINT }: Logi
     <Screen contentStyle={styles.content}>
       <AuthHero title="Bienvenue sur Mates" subtitle={HERO_SUBTITLE} busy={google.isPending || apple.busy} />
       {returnTo ? <Text style={styles.hint}>{returnHint}</Text> : null}
-      <Animated.View entering={FadeInUp.delay(550).springify().damping(springs.gentle.damping)} style={shakeStyle}>
+      <Animated.View entering={FadeInUp.delay(120).springify().damping(springs.gentle.damping)} style={shakeStyle}>
         <GlassSurface radius={radii.xl} elevated>
           <View style={styles.card}>
             <ProviderButtons google={google} apple={apple} />
