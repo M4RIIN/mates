@@ -1,0 +1,45 @@
+FICHE APP STORE — FRANÇAIS (FRANCE)
+
+Nom
+Mates - Keep Them Close
+
+Sous-titre
+Tes sorties entre amis
+
+Texte promotionnel
+Un lieu, une heure, ta bande. Propose une sortie pour aujourd’hui, invite tes amis et vois qui vient. Même sans compte, ils peuvent répondre par lien.
+
+Description
+Retrouve tes amis aujourd’hui avec Mates. Choisis un lieu et une heure, invite ta bande et retrouve les réponses au même endroit.
+
+• Propose un café, un dîner ou une balade pour aujourd’hui.
+• Invite des amis, sélectionne un groupe ou partage un lien. Tes invités peuvent répondre depuis leur navigateur, avec leur prénom et sans créer de compte.
+• Réponds en un geste. Si tu as du retard, indique ton retard et laisse un mot à la personne qui organise.
+• Retrouve tes invitations du jour et vois qui vient quand tu organises.
+• Ajoute tes amis par identifiant, partage ton profil par QR code et crée des groupes pour inviter les mêmes personnes plus facilement.
+
+Nouveautés de cette version
+Les sorties du jour sont réunies dans l’écran Aujourd’hui. Pour proposer une sortie, trois étapes suffisent : le lieu, l’heure et les invités.
+L’écran Plan réunit les réponses, les retards, l’itinéraire et le partage par lien. Les lieux géolocalisés s’affichent sur une carte monochrome.
+Les demandes d’amis et les groupes se retrouvent dans le même écran. Ton QR code est accessible depuis ton profil.
+
+Mots-clés
+sortie,rendez-vous,invitation,groupe,soirée,organisation,café,restaurant,balade,événement
+
+Catégorie principale
+Réseaux sociaux
+
+URL marketing
+https://mates.app/
+
+URL d’assistance proposée
+https://mates.app/
+Le site affiche l’adresse de contact de Mates en pied de page.
+
+URL de confidentialité
+À renseigner avec l’adresse publique de la politique de confidentialité. Le lien affiché par la fiche actuelle renvoie vers l’ancienne page d’accueil.
+
+Notes pour App Review — à compléter avant envoi
+La refonte porte sur le fil Aujourd’hui, la création d’une sortie, le détail du plan, le partage par lien et la gestion des amis et groupes.
+Pour tester, ouvrir Aujourd’hui, créer une sortie, puis ouvrir le plan. Le plan permet de consulter les réponses et de partager un lien. Le lien permet de répondre avec un prénom depuis un navigateur.
+Renseigner dans App Store Connect les coordonnées du référent et un compte de démonstration accessible aux équipes Apple. Le pack contient des données de présentation fictives.
