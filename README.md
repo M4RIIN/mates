@@ -1,6 +1,6 @@
 # Mates
 
-Monorepo pnpm pour une app mobile iOS/Android React Native Expo SDK 57 et une API Hono/PostgreSQL en architecture propre.
+Monorepo pnpm pour une app mobile iOS/Android React Native Expo SDK 58 et une API Hono/PostgreSQL en architecture propre.
 
 ## Suivi produit
 
@@ -108,9 +108,9 @@ Mobile, dans un second terminal :
 pnpm dev:mobile
 ```
 
-Vérifier l'API sur `http://localhost:3000/health` (réponse attendue : `{"ok":true}`). `pnpm dev:mobile` cible Expo Go : utiliser une version compatible SDK 57 et scanner le QR code. Dans le terminal Expo, appuyer sur `w` pour le navigateur, `i` pour le simulateur iOS ou `a` pour Android.
+Vérifier l'API sur `http://localhost:3000/health` (réponse attendue : `{"ok":true}`). `pnpm dev:mobile` cible Expo Go : utiliser une version compatible SDK 58 et scanner le QR code. Dans le terminal Expo, appuyer sur `w` pour le navigateur, `i` pour le simulateur iOS ou `a` pour Android.
 
-Les Live Activities (`expo-widgets`) et les notifications push sont désactivées par l'app dans Expo Go. Elles restent disponibles dans les builds natifs. Pour utiliser un build de développement installé sur l'appareil, lancer `pnpm --filter @mates/mobile start:dev-client`. Après la migration vers SDK 57, reconstruire les anciens builds de développement.
+Les Live Activities (`expo-widgets`) et les notifications push sont désactivées par l'app dans Expo Go. Elles restent disponibles dans les builds natifs. Pour utiliser un build de développement installé sur l'appareil, lancer `pnpm --filter @mates/mobile start:dev-client`. Après la migration vers SDK 58, reconstruire les anciens builds de développement.
 
 Pour lancer directement la version web :
 

@@ -217,7 +217,7 @@ export class ApiClient {
   private async request<TOutput>(
     method: "GET" | "POST",
     path: string,
-    schema: z.ZodType<TOutput, z.ZodTypeDef, unknown>,
+    schema: z.ZodType<TOutput>,
     body?: unknown
   ): Promise<TOutput> {
     const headers: Record<string, string> = {
