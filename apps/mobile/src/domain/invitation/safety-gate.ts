@@ -32,7 +32,3 @@ export class InvitationSafetyGate {
   }
   settle() { this.phase = "closed"; }
 }
-
-export function shouldOpenInvitationCover(distance: number, travel: number) {
-  return travel > 0 && distance >= travel * 0.72;
-}

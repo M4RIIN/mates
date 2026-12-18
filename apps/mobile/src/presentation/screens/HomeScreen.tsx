@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, AppState, Keyboard, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, AppState, Keyboard, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { router, useFocusEffect } from "expo-router";
 import { Clock3 } from "lucide-react-native";
 import { isInvitationOpen } from "@mates/shared";
 import type { Place } from "@/domain/place/place";
+import { getQuickTimes, type QuickTime } from "@/domain/invitation/quick-times";
 import { getDefaultInvitationTimeParts, getInvitationTimeError } from "@/domain/invitation/schedule";
 import { syncCreatedInvitationLiveActivity } from "@/infrastructure/live-activities/invitation-live-activity";
 import { AccessibleSendConfirm } from "@/presentation/components/AccessibleSendConfirm";
@@ -18,9 +19,9 @@ import { InvitationTimePicker } from "@/presentation/components/InvitationTimePi
 import { PageHeader } from "@/presentation/components/PageHeader";
 import { PlaceSearchField } from "@/presentation/components/PlaceSearchField";
 import { PlaceSuggestions } from "@/presentation/components/PlaceSuggestions";
-import { PlaceVenuePanel } from "@/presentation/components/PlaceVenuePanel";
 import { PositionNotices } from "@/presentation/components/PositionNotices";
-import { ProtectedInvitationButton } from "@/presentation/components/ProtectedInvitationButton";
+import { HoldToSendButton } from "@/presentation/components/HoldToSendButton";
+import { QuickTimeChips } from "@/presentation/components/QuickTimeChips";
 import { Screen } from "@/presentation/components/Screen";
 import { useFriendGroups, useFriends } from "@/presentation/hooks/useFriends";
 import { useActiveCreatedInvitation, useCreateInvitation } from "@/presentation/hooks/useInvitations";
@@ -30,19 +31,29 @@ import { useInvitationClock } from "@/presentation/hooks/useInvitationClock";
 import { useInvitationHold } from "@/presentation/hooks/useInvitationHold";
 import { useLaunchInvitation } from "@/presentation/hooks/useLaunchInvitation";
 import { usePlaceSearch } from "@/presentation/hooks/usePlaceSearch";
-import { colors, layout, radii, spacing } from "@/shared/theme";
+import { colors, radii, spacing } from "@/shared/theme";
 
 const minSearchLength = 3;
 const maxInvitees = 100;
+
+function describeMissingStep(step: { placeError: string | null; timeError: string | null; addressError: string | null; friendCount: number }) {
+  if (step.placeError !== null) return "Choisis un lieu";
+  if (step.timeError !== null) return "Choisis une heure à venir";
+  if (step.addressError !== null) return "Raccourcis l’adresse";
+  if (step.friendCount === 0) return "Choisis tes amis";
+  if (step.friendCount > maxInvitees) return `${maxInvitees} invités maximum`;
+  return null;
+}
+
 export function HomeScreen() {
   const defaultTime = getDefaultInvitationTimeParts();
-  const { height, width } = useWindowDimensions();
   const [placeQuery, setPlaceQuery] = useState("");
   const [customAddress, setCustomAddress] = useState("");
   const [hourText, setHourText] = useState(defaultTime.hour);
   const [minuteText, setMinuteText] = useState(defaultTime.minute);
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
   const [addressEditing, setAddressEditing] = useState(false);
+  const [quickTimeLabel, setQuickTimeLabel] = useState<string | null>(null);
   const [timePickerOpen, setTimePickerOpen] = useState(false);
   const [selectedFriendIds, setSelectedFriendIds] = useState<string[]>([]);
   const [audienceModalOpen, setAudienceModalOpen] = useState(false);
@@ -67,6 +78,8 @@ export function HomeScreen() {
     placeError === null && timeError === null && addressError === null && !timePickerOpen &&
     selectedFriends.length > 0 && selectedFriends.length <= maxInvitees && friends.isSuccess && !friends.isFetching && !audienceModalOpen &&
     !createInvitation.isPending && currentInvitation === null && activeInvitation.isSuccess;
+  const missingReason = describeMissingStep({ placeError, timeError, addressError, friendCount: selectedFriends.length });
+  const quickTimes = getQuickTimes(now);
   const hold = useInvitationHold(eligible);
   const { resetSafety } = hold;
   const { sendError, setSendError, launched, setLaunched, launchAfterHold } = useLaunchInvitation({
@@ -79,9 +92,8 @@ export function HomeScreen() {
     settleLaunch: hold.settleLaunch
   });
   const searchActive = placeQuery.trim().length >= minSearchLength && selectedPlace === null;
-  const isCompactButton = width <= layout.compactWidth || height < 740;
 
-  useEffect(() => { resetSafety(); }, [recipientKey, hold.canArm, placeQuery, customAddress, hourText, minuteText, now.toDateString()]);
+  useEffect(() => { resetSafety(); }, [recipientKey, hold.canLaunch, placeQuery, customAddress, hourText, minuteText, now.toDateString()]);
   useEffect(() => { setSendError(null); }, [recipientKey, placeQuery, customAddress, hourText, minuteText]);
   useFocusEffect(useCallback(() => () => { resetSafety(); setAccessibleConfirmOpen(false); setLaunched(false); }, []));
   useEffect(() => {
@@ -153,10 +165,11 @@ export function HomeScreen() {
     setAudienceModalOpen(true);
   }
 
-  function openCover() {
-    if (!hold.openCover()) return;
-    Keyboard.dismiss();
-    setSendError(null);
+  function selectQuickTime(option: QuickTime) {
+    setHourText(option.hour);
+    setMinuteText(option.minute);
+    setQuickTimeLabel(option.label);
+    resetSafety();
   }
 
   return (
@@ -195,19 +208,10 @@ export function HomeScreen() {
             failed={searchActive && placeSearch.isError}
             onSelect={selectPlace}
           />
-          <PlaceVenuePanel
-            title={selectedPlace?.name ?? "Lieu choisi"}
-            latitude={coordinatesMatchAddress ? selectedPlace?.latitude ?? null : null}
-            longitude={coordinatesMatchAddress ? selectedPlace?.longitude ?? null : null}
-            currentPosition={currentPosition.data ?? null}
-            alwaysShowMap
-            showTransportActions={false}
-            compact
-          />
           <PositionNotices isFetching={currentPosition.isFetching} isError={currentPosition.isError} onRetry={() => { void currentPosition.refetch(); }} />
-          {selectedPlace === null ? <Text style={styles.hint}>Choisis un lieu dans les résultats pour le situer sur la carte.</Text> : null}
         </GlassSurface>
 
+        <QuickTimeChips options={quickTimes} selectedLabel={quickTimeLabel} onSelect={selectQuickTime} />
         <HomeFormTile
           icon={Clock3}
           label="Quand"
@@ -228,19 +232,13 @@ export function HomeScreen() {
       </View>
 
       <Animated.View entering={FadeInDown.delay(160).springify().damping(18)}>
-        <ProtectedInvitationButton
+        <HoldToSendButton
           actionLabel="inviter mes amis"
-          revision={hold.coverRevision}
-          armed={hold.isArmed}
-          ready={hold.canArm}
+          missingReason={missingReason}
           holding={hold.isHolding}
           sending={hold.isSending}
           succeeded={launched}
-          error={sendError}
           holdProgress={hold.holdProgress}
-          compact={isCompactButton}
-          onOpen={openCover}
-          onClose={resetSafety}
           onHold={() => hold.startHold(launchAfterHold)}
           onRelease={hold.stopHold}
           onAccessibleSend={() => { if (hold.canLaunch) setAccessibleConfirmOpen(true); }}
@@ -248,7 +246,7 @@ export function HomeScreen() {
       </Animated.View>
 
       {sendError ? (
-        <InlineNotice tone="error" text={`Envoi impossible : ${sendError}. Le capot est refermé. Vérifie ta sortie puis ouvre-le pour réessayer.`} />
+        <InlineNotice tone="error" text={`Envoi impossible : ${sendError}. Vérifie ta sortie puis réessaie.`} />
       ) : null}
       {accessibleConfirmOpen ? (
         <AccessibleSendConfirm
@@ -266,7 +264,7 @@ export function HomeScreen() {
           hour={hourText}
           minute={minuteText}
           onClose={() => setTimePickerOpen(false)}
-          onConfirm={(hour, minute) => { setHourText(hour); setMinuteText(minute); setTimePickerOpen(false); resetSafety(); }}
+          onConfirm={(hour, minute) => { setHourText(hour); setMinuteText(minute); setQuickTimeLabel(null); setTimePickerOpen(false); resetSafety(); }}
         />
       ) : null}
       {audienceModalOpen ? (
@@ -290,6 +288,5 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
   form: { gap: spacing.sm },
-  placeCard: { padding: spacing.md, gap: spacing.sm },
-  hint: { color: colors.muted, fontSize: 14, lineHeight: 19, fontWeight: "500" }
+  placeCard: { padding: spacing.md, gap: spacing.sm }
 });
