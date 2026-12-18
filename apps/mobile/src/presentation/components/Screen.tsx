@@ -20,16 +20,19 @@ type ScreenProps = {
   scroll?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
   dismissKeyboardOnPress?: boolean;
+  dock?: boolean;
+  footer?: ReactNode;
 };
 
-export function Screen({ children, scroll = true, contentStyle, dismissKeyboardOnPress = true }: ScreenProps) {
+export function Screen({ children, scroll = true, contentStyle, dismissKeyboardOnPress = true, dock = true, footer }: ScreenProps) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const isAuthenticated = useAuthStore((state) => state.token !== null);
-  const dockClearance = isAuthenticated ? layout.tabBarHeight + Math.max(insets.bottom, spacing.sm) + spacing.md : spacing.xl;
+  const dockClearance = isAuthenticated && dock && footer === undefined ? layout.tabBarHeight + Math.max(insets.bottom, spacing.sm) + spacing.md : spacing.xl;
+  const footerClearance = footer === undefined ? 0 : stickyFooterHeight + spacing.md;
   const responsiveContentStyle = width <= layout.compactWidth ? styles.contentCompact : width >= layout.tabletWidth ? styles.contentWide : null;
   const body = (
-    <View style={[styles.content, responsiveContentStyle, { paddingBottom: dockClearance }, contentStyle]}>
+    <View style={[styles.content, responsiveContentStyle, { paddingBottom: dockClearance + footerClearance }, contentStyle]}>
       {children}
     </View>
   );
@@ -58,6 +61,11 @@ export function Screen({ children, scroll = true, contentStyle, dismissKeyboardO
         ) : (
           dismissible
         )}
+        {footer !== undefined ? (
+          <View pointerEvents="box-none" style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
+            <View style={styles.footerInner}>{footer}</View>
+          </View>
+        ) : null}
       </KeyboardAvoidingView>
     </View>
   );
@@ -75,9 +83,13 @@ function Backdrop({ width }: { width: number }) {
   );
 }
 
+const stickyFooterHeight = 68;
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   keyboardArea: { flex: 1 },
+  footer: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+  footerInner: { width: "100%", maxWidth: layout.maxWidth - spacing.xl },
   fixedArea: { flexGrow: 1, flex: 1 },
   scrollArea: { flexGrow: 1, paddingTop: spacing.sm },
   content: {

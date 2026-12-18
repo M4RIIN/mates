@@ -28,7 +28,7 @@ export function AddFriendScreen() {
   }
 
   return (
-    <Screen>
+    <Screen dock={false}>
       <PageHeader eyebrow="Nouveau contact" title="Ajouter un ami" subtitle="Recherche par identifiant public." compact />
       <TextField label="Identifiant public" value={publicTag} onChangeText={setPublicTag} placeholder="pseudo#7647" autoCorrect={false} />
       <View style={styles.result}>

@@ -159,5 +159,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4, alignItems: "center", justifyContent: "center", borderRadius: radii.pill,
     backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.background },
   badgeText: { color: colors.white, fontWeight: "900", fontSize: 10 },
-  profile: { width: 40, height: 40, alignItems: "center", justifyContent: "center" }
+  profile: { width: 44, height: 44, alignItems: "center", justifyContent: "center" }
 });

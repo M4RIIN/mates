@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, AppState, Keyboard, StyleSheet, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
 import { router, useFocusEffect } from "expo-router";
 import { Clock3 } from "lucide-react-native";
 import { isInvitationOpen } from "@mates/shared";
@@ -173,7 +172,19 @@ export function HomeScreen() {
   }
 
   return (
-    <Screen contentStyle={styles.screen}>
+    <Screen contentStyle={styles.screen} footer={
+      <HoldToSendButton
+        actionLabel="inviter mes amis"
+        missingReason={missingReason}
+        holding={hold.isHolding}
+        sending={hold.isSending}
+        succeeded={launched}
+        holdProgress={hold.holdProgress}
+        onHold={() => hold.startHold(launchAfterHold)}
+        onRelease={hold.stopHold}
+        onAccessibleSend={() => { if (hold.canLaunch) setAccessibleConfirmOpen(true); }}
+      />
+    }>
       <PageHeader compact eyebrow="Ta sortie" title="Proposer" subtitle="Un lieu, une heure, tes amis. Le reste, c’est eux." />
       {currentInvitation != null ? (
         <ActiveInvitationBanner
@@ -230,20 +241,6 @@ export function HomeScreen() {
           onRemove={removeFriend}
         />
       </View>
-
-      <Animated.View entering={FadeInDown.delay(160).springify().damping(18)}>
-        <HoldToSendButton
-          actionLabel="inviter mes amis"
-          missingReason={missingReason}
-          holding={hold.isHolding}
-          sending={hold.isSending}
-          succeeded={launched}
-          holdProgress={hold.holdProgress}
-          onHold={() => hold.startHold(launchAfterHold)}
-          onRelease={hold.stopHold}
-          onAccessibleSend={() => { if (hold.canLaunch) setAccessibleConfirmOpen(true); }}
-        />
-      </Animated.View>
 
       {sendError ? (
         <InlineNotice tone="error" text={`Envoi impossible : ${sendError}. Vérifie ta sortie puis réessaie.`} />

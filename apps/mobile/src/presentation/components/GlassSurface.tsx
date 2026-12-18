@@ -3,6 +3,7 @@ import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { useReduceTransparency } from "@/presentation/hooks/useReduceTransparency";
 import { colors, radii, shadows } from "@/shared/theme";
 
 type GlassTone = "neutral" | "primary" | "danger" | "warm" | "success";
@@ -36,8 +37,13 @@ export function GlassSurface({
   interactive = false,
   style
 }: GlassSurfaceProps) {
+  const reduceTransparency = useReduceTransparency();
   const shape = { borderRadius: radius };
   const outer = [styles.base, shape, elevated ? shadows.glass : null, style];
+
+  if (reduceTransparency) {
+    return <View style={[styles.base, shape, styles.opaque, elevated ? shadows.glass : null, style]}>{children}</View>;
+  }
 
   if (hasNativeLiquidGlass) {
     return (
@@ -83,6 +89,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     backgroundColor: Platform.OS === "android" ? "rgba(22, 22, 26, 0.86)" : "transparent"
   },
+  opaque: { backgroundColor: colors.surfaceSolid, borderWidth: StyleSheet.hairlineWidth * 1.5, borderColor: colors.borderStrong },
   topLight: {
     position: "absolute",
     top: 0,

@@ -7,7 +7,7 @@ import { GlassSurface } from "@/presentation/components/GlassSurface";
 import { HoldLiquidFill } from "@/presentation/components/HoldLiquidFill";
 import { PressableScale } from "@/presentation/components/PressableScale";
 import { useScreenReader } from "@/presentation/hooks/useScreenReader";
-import { colors, radii, shadows, spacing } from "@/shared/theme";
+import { accentGradient, colors, radii, shadows, spacing } from "@/shared/theme";
 
 type HoldToSendButtonProps = {
   actionLabel: string;
@@ -43,7 +43,6 @@ export function HoldToSendButton(props: HoldToSendButtonProps) {
   }, [screenReader, label]);
 
   const frameStyle = useAnimatedStyle(() => ({
-    opacity: ready ? 1 : 0.7,
     shadowColor: colors.primary,
     shadowOpacity: ready ? 0.25 + holdProgress.value * 0.4 : 0,
     transform: [{ scale: interpolate(holdProgress.value, [0, 1], [1, 1.03]) }]
@@ -76,9 +75,10 @@ export function HoldToSendButton(props: HoldToSendButtonProps) {
       >
         <GlassSurface radius={radii.pill} tone={ready ? "primary" : "neutral"} style={styles.fill}>
           <View onLayout={measure} style={styles.fill}>
+            {ready ? <LinearGradient colors={accentGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
             <HoldLiquidFill holdProgress={holdProgress} trackWidth={trackWidth} />
             <View pointerEvents="none" style={styles.labelBox}>
-              {sending ? <ActivityIndicator color={colors.white} /> : null}
+              {sending ? <ActivityIndicator color={colors.onAccent} /> : null}
               <Animated.Text key={label} entering={FadeIn.duration(200)} exiting={FadeOut.duration(100)} style={[styles.label, ready ? styles.labelReady : null]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                 {label}
               </Animated.Text>
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, width: "100%" },
   labelBox: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.xs, paddingHorizontal: spacing.md },
   label: { color: colors.muted, fontSize: 17, lineHeight: 22, fontWeight: "700", letterSpacing: -0.2, flexShrink: 1 },
-  labelReady: { color: colors.white, fontSize: 19, fontWeight: "800" },
+  labelReady: { color: colors.onAccent, fontSize: 19, fontWeight: "800" },
   success: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center" },
   successContent: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   successText: { color: colors.onAccent, fontSize: 18, fontWeight: "800" }
