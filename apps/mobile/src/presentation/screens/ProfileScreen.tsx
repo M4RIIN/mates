@@ -76,6 +76,11 @@ export function ProfileScreen() {
   return (
     <Screen dock={false}>
       <PageHeader eyebrow="Compte" title="Profil" subtitle="Identité publique" compact />
+      {link ? (
+        <ProfileShareCard link={link} onShare={shareProfile} onCopyLink={() => { void copy(link, "Lien copié."); }} />
+      ) : (
+        <Text style={styles.help}>Le partage par lien n’est pas disponible. Utilise ton identifiant public.</Text>
+      )}
       <ProfileHero pseudo={user?.pseudo ?? "-"} publicTag={user?.publicTag ?? "-"} eyebrow="Mon identifiant public" />
       {user?.publicTag ? (
         <AppButton
@@ -85,11 +90,6 @@ export function ProfileScreen() {
           icon={<Copy size={18} color={colors.text} strokeWidth={2.6} />}
         />
       ) : null}
-      {link ? (
-        <ProfileShareCard link={link} onShare={shareProfile} onCopyLink={() => { void copy(link, "Lien copié."); }} />
-      ) : (
-        <Text style={styles.help}>Le partage par lien n’est pas disponible. Utilise ton identifiant public.</Text>
-      )}
       {message ? <StatusNote>{message}</StatusNote> : null}
       <AppButton title="Déconnexion" onPress={confirmLogout} variant="secondary" icon={<LogOut size={18} color={colors.text} strokeWidth={2.6} />} />
       <AppButton title="Supprimer mon compte" variant="danger" loading={deleting} onPress={confirmDelete} />

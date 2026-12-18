@@ -2,6 +2,8 @@ import { Check, X } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { PressableScale } from "@/presentation/components/PressableScale";
+import { endInvitationLiveActivity, syncInvitationLiveActivity } from "@/infrastructure/live-activities/invitation-live-activity";
+import { useApiClient } from "@/presentation/hooks/useApiClient";
 import { getErrorMessage } from "@/presentation/hooks/useErrorMessage";
 import { useRespondToInvitation } from "@/presentation/hooks/useInvitations";
 import { haptics } from "@/shared/haptics";
@@ -13,14 +15,25 @@ type InlineResponseActionsProps = {
 };
 
 export function InlineResponseActions({ invitationId, placeName }: InlineResponseActionsProps) {
+  const api = useApiClient();
   const respond = useRespondToInvitation(invitationId);
   const [error, setError] = useState<string | null>(null);
+
+  async function syncLiveActivity(status: "yes" | "no") {
+    try {
+      if (status === "no") await endInvitationLiveActivity(invitationId);
+      else await syncInvitationLiveActivity(await api.getInvitation(invitationId), { responseStatus: "yes", delayMinutes: 0 });
+    } catch (failure: unknown) {
+      console.warn("Failed to sync invitation live activity", failure);
+    }
+  }
 
   async function answer(status: "yes" | "no") {
     setError(null);
     try {
       await respond.mutateAsync(status === "yes" ? { status, delayMinutes: 0 } : { status });
       haptics.success();
+      void syncLiveActivity(status);
     } catch (failure: unknown) {
       haptics.error();
       setError(getErrorMessage(failure));

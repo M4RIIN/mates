@@ -107,9 +107,10 @@ export function CreatedInvitationDetailScreen() {
           {state === "ongoing" || state === "ended" ? (
             <Text accessibilityLiveRegion="polite" style={styles.stateLabel}>{state === "ongoing" ? "Sortie en cours" : "Sortie terminée"}</Text>
           ) : null}
+          <InvitationSharePanel id={invitation.data.id} closed={!awaitingResponse} />
           <SectionHeader title={invitation.data.canceledAt !== null ? "Réponses avant annulation" : "Les réponses"} />
           <ResponseStats yesCount={yesCount} pendingCount={pendingCount} noCount={noCount} awaitingResponse={awaitingResponse} />
-          {recipients.length === 0 && guests.length === 0 ? <EmptyState title="Aucun invité" subtitle="Partage le lien ci-dessous pour inviter tes proches." /> : null}
+          {recipients.length === 0 && guests.length === 0 ? <EmptyState title="Aucun invité" subtitle="Partage le lien ci-dessus pour inviter tes proches." /> : null}
           {recipients.map((recipient, index) => {
             const status = describeRecipientStatus(recipient.responseStatus, recipient.delayMinutes, awaitingResponse, invitation.data.scheduledAt);
             return (
@@ -134,7 +135,6 @@ export function CreatedInvitationDetailScreen() {
               note="Invité web · prénom non vérifié"
             />
           ))}
-          <InvitationSharePanel id={invitation.data.id} closed={!awaitingResponse} />
           <PlaceVenuePanel
             invitationId={invitation.data.id}
             title={invitation.data.placeName}
