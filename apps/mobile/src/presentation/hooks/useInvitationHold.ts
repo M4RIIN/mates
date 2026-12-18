@@ -9,8 +9,6 @@ const pulseEndDelayMs = 64;
 const strongPulseThreshold = 0.6;
 
 export function useInvitationHold(eligible: boolean) {
-  const [isArmed, setIsArmed] = useState(false);
-  const [coverRevision, setCoverRevision] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const safetyGate = useRef(new InvitationSafetyGate()).current;
@@ -19,7 +17,7 @@ export function useInvitationHold(eligible: boolean) {
   const pulseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdStartedAt = useRef<number | null>(null);
   const canArm = eligible && !isSending;
-  const canLaunch = canArm && isArmed;
+  const canLaunch = canArm;
 
   useEffect(() => () => {
     stopPulses();
@@ -49,12 +47,10 @@ export function useInvitationHold(eligible: boolean) {
   }
 
   function resetSafety() {
-    setCoverRevision((value) => value + 1);
     if (holdTimer.current !== null) { clearTimeout(holdTimer.current); holdTimer.current = null; }
     cancelAnimation(holdProgress);
     stopPulses();
     safetyGate.reset();
-    if (safetyGate.phase !== "sending") setIsArmed(false);
     setIsHolding(false);
     holdProgress.value = 0;
   }
@@ -65,21 +61,14 @@ export function useInvitationHold(eligible: boolean) {
     resetSafety();
   }
 
-  function openCover() {
-    if (!canArm || !safetyGate.open()) return false;
-    setIsArmed(true);
-    haptics.press();
-    return true;
-  }
-
   function confirmAccessibleSend() {
-    if (!canLaunch || !safetyGate.confirmAccessible()) return false;
+    if (!canLaunch || !safetyGate.open() || !safetyGate.confirmAccessible()) return false;
     setIsSending(true);
     return true;
   }
 
   function startHold(onComplete: () => void) {
-    if (!canLaunch || holdTimer.current !== null || !safetyGate.beginHold(Date.now())) return;
+    if (!canLaunch || holdTimer.current !== null || !safetyGate.open() || !safetyGate.beginHold(Date.now())) return;
     setIsHolding(true);
     holdProgress.value = withTiming(1, { duration: invitationHoldDurationMs, easing: Easing.linear });
     startPulses();
@@ -105,7 +94,7 @@ export function useInvitationHold(eligible: boolean) {
   }
 
   return {
-    isArmed, isHolding, isSending, coverRevision, holdProgress, canArm, canLaunch,
-    resetSafety, settleLaunch, openCover, confirmAccessibleSend, startHold, stopHold
+    isHolding, isSending, holdProgress, canLaunch,
+    resetSafety, settleLaunch, confirmAccessibleSend, startHold, stopHold
   };
 }
