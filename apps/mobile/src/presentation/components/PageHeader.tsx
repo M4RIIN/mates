@@ -1,6 +1,6 @@
-import type { ViewStyle } from "react-native";
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { borders, colors, layout, radii, spacing } from "@/shared/theme";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { colors, layout, spacing } from "@/shared/theme";
 
 type HeaderTone = "blue" | "red" | "yellow";
 
@@ -12,10 +12,10 @@ type PageHeaderProps = {
   compact?: boolean;
 };
 
-const toneStyles: Record<HeaderTone, ViewStyle> = {
-  blue: { backgroundColor: colors.primary },
-  red: { backgroundColor: colors.red },
-  yellow: { backgroundColor: colors.yellow }
+const toneColors: Record<HeaderTone, string> = {
+  blue: colors.primary,
+  red: colors.red,
+  yellow: colors.yellow
 };
 
 export function PageHeader({ title, eyebrow, subtitle, tone = "blue", compact = false }: PageHeaderProps) {
@@ -24,132 +24,27 @@ export function PageHeader({ title, eyebrow, subtitle, tone = "blue", compact = 
   const titleStyle = compact ? (isNarrow ? styles.compactTitleNarrow : styles.compactTitle) : isNarrow ? styles.titleNarrow : styles.title;
 
   return (
-    <View style={[styles.wrapper, compact ? styles.compactWrapper : null]}>
-      <View style={styles.topLine}>
-        {eyebrow !== undefined && eyebrow.length > 0 ? <Text style={styles.eyebrow}>{eyebrow}</Text> : <View />}
-        <View style={[styles.tonePill, toneStyles[tone]]} />
-      </View>
-      <Text style={titleStyle}>
-        {title}
-      </Text>
+    <Animated.View entering={FadeInDown.duration(380)} style={styles.wrapper}>
+      {eyebrow !== undefined && eyebrow.length > 0 ? (
+        <View style={styles.eyebrowRow}>
+          <View style={[styles.dot, { backgroundColor: toneColors[tone], shadowColor: toneColors[tone] }]} />
+          <Text style={styles.eyebrow}>{eyebrow}</Text>
+        </View>
+      ) : null}
+      <Text style={titleStyle}>{title}</Text>
       {subtitle !== undefined && subtitle.length > 0 ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-      <View style={styles.posterMark} pointerEvents="none">
-        <View style={[styles.markBlock, toneStyles[tone]]} />
-        <View style={styles.markCircle} />
-        <View style={styles.markRule} />
-      </View>
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    position: "relative",
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.md,
-    borderBottomWidth: borders.regular,
-    borderBottomColor: colors.border,
-    gap: spacing.xs,
-    overflow: "hidden"
-  },
-  compactWrapper: {
-    paddingTop: 0,
-    paddingBottom: spacing.sm
-  },
-  topLine: {
-    minHeight: 18,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.md
-  },
-  tonePill: {
-    width: 52,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: borders.regular,
-    borderColor: colors.border
-  },
-  posterMark: {
-    position: "absolute",
-    right: 6,
-    bottom: 10,
-    height: 44,
-    width: 120,
-    opacity: 0.18
-  },
-  markBlock: {
-    position: "absolute",
-    left: 0,
-    top: 8,
-    width: 42,
-    height: 34,
-    borderRadius: radii.sm,
-    borderWidth: borders.regular,
-    borderColor: colors.border
-  },
-  markCircle: {
-    position: "absolute",
-    left: 34,
-    top: 0,
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colors.red,
-    borderWidth: borders.regular,
-    borderColor: colors.border
-  },
-  markRule: {
-    position: "absolute",
-    right: 0,
-    bottom: 5,
-    width: 48,
-    height: 14,
-    backgroundColor: colors.yellow,
-    borderWidth: borders.regular,
-    borderColor: colors.border
-  },
-  eyebrow: {
-    flexShrink: 1,
-    minWidth: 0,
-    color: colors.text,
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: "900",
-    textTransform: "uppercase"
-  },
-  title: {
-    color: colors.text,
-    fontSize: 44,
-    lineHeight: 46,
-    maxWidth: "88%",
-    fontWeight: "900"
-  },
-  titleNarrow: {
-    color: colors.text,
-    fontSize: 38,
-    lineHeight: 40,
-    maxWidth: "100%",
-    fontWeight: "900"
-  },
-  compactTitle: {
-    color: colors.text,
-    fontSize: 34,
-    lineHeight: 36,
-    maxWidth: "92%",
-    fontWeight: "900"
-  },
-  compactTitleNarrow: {
-    color: colors.text,
-    fontSize: 30,
-    lineHeight: 32,
-    maxWidth: "100%",
-    fontWeight: "900"
-  },
-  subtitle: {
-    color: colors.muted,
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: "700"
-  }
+  wrapper: { paddingTop: spacing.xs, paddingBottom: spacing.xs, gap: spacing.xs },
+  eyebrowRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  dot: { width: 8, height: 8, borderRadius: 4, shadowOpacity: 0.9, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
+  eyebrow: { color: colors.muted, fontSize: 13, lineHeight: 16, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase", flexShrink: 1 },
+  title: { color: colors.text, fontSize: 44, lineHeight: 48, fontWeight: "800", letterSpacing: -1.4 },
+  titleNarrow: { color: colors.text, fontSize: 36, lineHeight: 40, fontWeight: "800", letterSpacing: -1.1 },
+  compactTitle: { color: colors.text, fontSize: 32, lineHeight: 36, fontWeight: "800", letterSpacing: -0.9 },
+  compactTitleNarrow: { color: colors.text, fontSize: 28, lineHeight: 32, fontWeight: "800", letterSpacing: -0.8 },
+  subtitle: { color: colors.muted, fontSize: 16, lineHeight: 22, fontWeight: "500" }
 });

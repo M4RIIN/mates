@@ -1,19 +1,20 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { LinearGradient } from "expo-linear-gradient";
+import { useEffect, type ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import {
-  Animated,
-  Easing,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   TouchableWithoutFeedback,
   useWindowDimensions,
   View
 } from "react-native";
-import { colors, layout, motion, spacing } from "@/shared/theme";
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAuthStore } from "@/infrastructure/storage/auth-store";
+import { colors, layout, spacing } from "@/shared/theme";
 
 type ScreenProps = {
   children: ReactNode;
@@ -24,243 +25,89 @@ type ScreenProps = {
 
 export function Screen({ children, scroll = true, contentStyle, dismissKeyboardOnPress = true }: ScreenProps) {
   const { width } = useWindowDimensions();
-  const entrance = useRef(new Animated.Value(0)).current;
+  const insets = useSafeAreaInsets();
+  const isAuthenticated = useAuthStore((state) => state.token !== null);
+  const dockClearance = isAuthenticated ? layout.tabBarHeight + Math.max(insets.bottom, spacing.sm) + spacing.md : spacing.xl;
   const responsiveContentStyle = width <= layout.compactWidth ? styles.contentCompact : width >= layout.tabletWidth ? styles.contentWide : null;
-  const entranceStyle = {
-    opacity: entrance,
-    transform: [
-      {
-        translateY: entrance.interpolate({
-          inputRange: [0, 1],
-          outputRange: [18, 0]
-        })
-      }
-    ]
-  };
-
-  useEffect(() => {
-    entrance.setValue(0);
-    Animated.timing(entrance, {
-      toValue: 1,
-      duration: motion.medium,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true
-    }).start();
-  }, [entrance]);
-
-  if (!scroll) {
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <ExperienceBackdrop width={width} />
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={spacing.sm} style={styles.keyboardArea}>
-          {dismissKeyboardOnPress ? (
-            <TouchableWithoutFeedback accessible={false} onPress={Keyboard.dismiss}>
-              <View style={styles.fixedArea}>
-                <Animated.View style={[styles.content, responsiveContentStyle, entranceStyle, contentStyle]}>{children}</Animated.View>
-              </View>
-            </TouchableWithoutFeedback>
-          ) : (
-            <View style={styles.fixedArea}>
-              <Animated.View style={[styles.content, responsiveContentStyle, entranceStyle, contentStyle]}>{children}</Animated.View>
-            </View>
-          )}
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    );
-  }
+  const entrance = FadeInDown.duration(420).easing(Easing.out(Easing.cubic)).springify().damping(18);
+  const body = (
+    <Animated.View
+      entering={entrance}
+      style={[styles.content, responsiveContentStyle, { paddingBottom: dockClearance }, contentStyle]}
+    >
+      {children}
+    </Animated.View>
+  );
+  const dismissible = dismissKeyboardOnPress ? (
+    <TouchableWithoutFeedback accessible={false} onPress={Keyboard.dismiss}>
+      {scroll ? body : <View style={styles.fixedArea}>{body}</View>}
+    </TouchableWithoutFeedback>
+  ) : scroll ? body : <View style={styles.fixedArea}>{body}</View>;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ExperienceBackdrop width={width} />
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={spacing.sm} style={styles.keyboardArea}>
-        <ScrollView
-          alwaysBounceVertical={false}
-          automaticallyAdjustKeyboardInsets
-          contentContainerStyle={styles.scrollArea}
-          decelerationRate="fast"
-          keyboardDismissMode={Platform.OS === "web" ? "none" : "on-drag"}
-          keyboardShouldPersistTaps="handled"
-          nestedScrollEnabled
-          showsVerticalScrollIndicator={false}
-        >
-          {dismissKeyboardOnPress ? (
-            <TouchableWithoutFeedback accessible={false} onPress={Keyboard.dismiss}>
-              <Animated.View style={[styles.content, responsiveContentStyle, entranceStyle, contentStyle]}>{children}</Animated.View>
-            </TouchableWithoutFeedback>
-          ) : (
-            <Animated.View style={[styles.content, responsiveContentStyle, entranceStyle, contentStyle]}>{children}</Animated.View>
-          )}
-        </ScrollView>
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+      <AuroraBackdrop width={width} />
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.keyboardArea}>
+        {scroll ? (
+          <ScrollView
+            alwaysBounceVertical
+            automaticallyAdjustKeyboardInsets
+            contentContainerStyle={styles.scrollArea}
+            keyboardDismissMode={Platform.OS === "web" ? "none" : "on-drag"}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled
+            showsVerticalScrollIndicator={false}
+          >
+            {dismissible}
+          </ScrollView>
+        ) : (
+          dismissible
+        )}
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
-function ExperienceBackdrop({ width }: { width: number }) {
-  const drift = useRef(new Animated.Value(0)).current;
+function AuroraBackdrop({ width }: { width: number }) {
+  const drift = useSharedValue(0);
 
   useEffect(() => {
-    const animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(drift, {
-          toValue: 1,
-          duration: 7200,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true
-        }),
-        Animated.timing(drift, {
-          toValue: 0,
-          duration: 7200,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true
-        })
-      ])
-    );
-
-    animation.start();
-    return () => {
-      animation.stop();
-    };
+    drift.value = withRepeat(withTiming(1, { duration: 9000, easing: Easing.inOut(Easing.sin) }), -1, true);
   }, [drift]);
 
-  const translateA = drift.interpolate({ inputRange: [0, 1], outputRange: [0, 18] });
-  const translateB = drift.interpolate({ inputRange: [0, 1], outputRange: [0, -14] });
-  const rotate = drift.interpolate({ inputRange: [0, 1], outputRange: ["-7deg", "5deg"] });
-  const accentSize = width < layout.compactWidth ? 128 : 178;
+  const blueStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: drift.value * 36 }, { translateY: drift.value * 24 }, { scale: 1 + drift.value * 0.12 }]
+  }));
+  const cyanStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: drift.value * -30 }, { translateY: drift.value * -28 }, { scale: 1.08 - drift.value * 0.1 }]
+  }));
+  const orbSize = Math.max(width, 360) * 0.9;
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <View style={styles.gridLayer}>
-        {Array.from({ length: 5 }).map((_, index) => (
-          <View key={`v-${index}`} style={[styles.gridLineVertical, { left: `${index * 25}%` }]} />
-        ))}
-        {Array.from({ length: 6 }).map((_, index) => (
-          <View key={`h-${index}`} style={[styles.gridLineHorizontal, { top: `${index * 20}%` }]} />
-        ))}
-      </View>
-      <Animated.View
-        style={[
-          styles.shape,
-          styles.bluePlane,
-          {
-            width: accentSize * 1.25,
-            height: accentSize,
-            transform: [{ translateY: translateA }, { rotate }]
-          }
-        ]}
-      />
-      <Animated.View
-        style={[
-          styles.shape,
-          styles.redDisc,
-          {
-            width: accentSize,
-            height: accentSize,
-            borderRadius: accentSize / 2,
-            transform: [{ translateY: translateB }]
-          }
-        ]}
-      />
-      <Animated.View
-        style={[
-          styles.shape,
-          styles.yellowBeam,
-          {
-            width: accentSize * 1.45,
-            transform: [{ translateY: translateA }, { rotate: "-13deg" }]
-          }
-        ]}
-      />
-      <View style={styles.bottomWash} />
+      <LinearGradient colors={["#08122B", colors.background, "#030712"]} style={StyleSheet.absoluteFill} />
+      <Animated.View style={[styles.orb, styles.orbBlue, { width: orbSize, height: orbSize, borderRadius: orbSize / 2 }, blueStyle]} />
+      <Animated.View style={[styles.orb, styles.orbCyan, { width: orbSize * 0.8, height: orbSize * 0.8, borderRadius: orbSize * 0.4 }, cyanStyle]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    position: "relative",
-    backgroundColor: colors.background
-  },
-  keyboardArea: {
-    flex: 1
-  },
-  fixedArea: {
-    flexGrow: 1,
-    flex: 1
-  },
-  scrollArea: {
-    flexGrow: 1,
-    paddingVertical: spacing.lg
-  },
+  root: { flex: 1, backgroundColor: colors.background },
+  keyboardArea: { flex: 1 },
+  fixedArea: { flexGrow: 1, flex: 1 },
+  scrollArea: { flexGrow: 1, paddingTop: spacing.sm },
   content: {
     flexGrow: 1,
     width: "100%",
     maxWidth: layout.maxWidth,
     alignSelf: "center",
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xl,
     gap: spacing.md
   },
-  contentCompact: {
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm
-  },
-  contentWide: {
-    paddingHorizontal: spacing.xl,
-    gap: spacing.lg
-  },
-  shape: {
-    position: "absolute",
-    opacity: 0.1
-  },
-  gridLayer: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    opacity: 0.38
-  },
-  gridLineVertical: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    width: StyleSheet.hairlineWidth,
-    backgroundColor: colors.hairline
-  },
-  gridLineHorizontal: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.hairline
-  },
-  bluePlane: {
-    top: 28,
-    right: -92,
-    borderRadius: 18,
-    backgroundColor: colors.primary
-  },
-  redDisc: {
-    top: "34%",
-    left: -92,
-    backgroundColor: colors.red
-  },
-  yellowBeam: {
-    bottom: 84,
-    right: -72,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: colors.yellow
-  },
-  bottomWash: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 180,
-    backgroundColor: colors.surface,
-    opacity: 0.36
-  }
+  contentCompact: { paddingHorizontal: spacing.md, gap: spacing.sm },
+  contentWide: { paddingHorizontal: spacing.xl, gap: spacing.lg },
+  orb: { position: "absolute" },
+  orbBlue: { top: -120, right: -140, backgroundColor: "rgba(47, 111, 234, 0.34)" },
+  orbCyan: { bottom: 60, left: -160, backgroundColor: "rgba(32, 178, 220, 0.20)" }
 });
