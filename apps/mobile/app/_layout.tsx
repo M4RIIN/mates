@@ -65,9 +65,7 @@ export default function RootLayout() {
               <Stack.Screen name="friends/add" options={modalOptions("Ajouter un ami")} />
               <Stack.Screen name="friends/groups/index" options={{ title: "Groupes" }} />
               <Stack.Screen name="friends/groups/[id]" options={{ title: "Modifier le groupe" }} />
-              <Stack.Screen name="invitations/created/index" options={{ title: "Créées" }} />
               <Stack.Screen name="invitations/created/[id]" options={{ title: "Détail" }} />
-              <Stack.Screen name="invitations/received/index" options={{ title: "Reçues" }} />
               <Stack.Screen name="invitations/received/[id]" options={{ title: "Répondre" }} />
             </Stack.Protected>
           </Stack>
