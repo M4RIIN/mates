@@ -26,7 +26,7 @@ export function GlassEmptyState({ icon: Icon, title, subtitle }: GlassEmptyState
 
 const styles = StyleSheet.create({
   card: { padding: spacing.lg, alignItems: "center", gap: spacing.sm },
-  orb: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: colors.blueSoft, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: colors.borderStrong },
+  orb: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: colors.accentSoft, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: colors.borderStrong },
   title: { color: colors.text, fontSize: 20, lineHeight: 25, fontWeight: "800", textAlign: "center", letterSpacing: -0.3 },
   subtitle: { color: colors.muted, fontSize: 15, lineHeight: 21, fontWeight: "500", textAlign: "center" }
 });

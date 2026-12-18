@@ -18,7 +18,7 @@ type AppButtonProps = {
 };
 
 const solidGradients: Record<Exclude<ButtonVariant, "secondary">, readonly [string, string]> = {
-  primary: ["#3D84F5", "#1D58D0"],
+  primary: ["#FF8800", "#FF5500"],
   danger: ["#E5484D", "#C42B31"],
   success: ["#FFE45C", "#F2B705"]
 };
@@ -34,7 +34,7 @@ export function AppButton({
 }: AppButtonProps) {
   const isDisabled = disabled || loading;
   const isGlass = variant === "secondary";
-  const textColor = variant === "success" ? colors.onAccent : colors.white;
+  const textColor = variant === "danger" ? colors.white : colors.onAccent;
 
   return (
     <PressableScale
@@ -45,7 +45,7 @@ export function AppButton({
       onPress={onPress}
       pressedScale={big ? 0.975 : 0.96}
       containerStyle={styles.pressable}
-      style={[isDisabled ? styles.disabled : null, !isGlass && !isDisabled ? glowFor(variant) : null]}
+      style={[{ borderRadius: big ? radii.xl : radii.lg }, isDisabled ? styles.disabled : null, !isGlass && !isDisabled ? glowFor(variant) : null]}
     >
       <ButtonBody
         isGlass={isGlass}

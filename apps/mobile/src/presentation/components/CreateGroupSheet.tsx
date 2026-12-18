@@ -126,7 +126,7 @@ export function CreateGroupSheet({ visible, onClose }: CreateGroupSheetProps) {
 const styles = StyleSheet.create({
   scrim: { flex: 1, justifyContent: "flex-end", backgroundColor: colors.scrim },
   sheetArea: { width: "100%", maxWidth: 600, alignSelf: "center", maxHeight: "92%", padding: spacing.sm },
-  sheet: { backgroundColor: "rgba(8, 16, 36, 0.72)" },
+  sheet: { backgroundColor: "rgba(10, 10, 13, 0.78)" },
   sheetContent: { padding: spacing.md, gap: spacing.sm },
   grabber: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: colors.borderStrong },
   title: { color: colors.text, fontSize: 24, lineHeight: 30, fontWeight: "800", letterSpacing: -0.5 },

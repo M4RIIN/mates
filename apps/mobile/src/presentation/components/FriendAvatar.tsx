@@ -5,7 +5,7 @@ import { colors } from "@/shared/theme";
 type AvatarPalette = readonly [string, string];
 
 const palettes: readonly AvatarPalette[] = [
-  ["rgba(61,139,255,0.75)", "rgba(61,139,255,0.25)"],
+  ["rgba(255,106,0,0.75)", "rgba(255,106,0,0.25)"],
   ["rgba(52,211,153,0.70)", "rgba(52,211,153,0.22)"],
   ["rgba(255,214,10,0.65)", "rgba(255,214,10,0.20)"],
   ["rgba(255,92,92,0.68)", "rgba(255,92,92,0.22)"],

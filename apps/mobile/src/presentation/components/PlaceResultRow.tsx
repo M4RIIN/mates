@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.pill,
-    backgroundColor: colors.blueSoft,
+    backgroundColor: colors.accentSoft,
     alignItems: "center",
     justifyContent: "center"
   },

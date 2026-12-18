@@ -137,7 +137,7 @@ function SharedInvitationContent({ token }: { token: string }) {
 const styles = StyleSheet.create({
   form: { gap: spacing.sm },
   title: { fontSize: 26, lineHeight: 31, fontWeight: "800", letterSpacing: -0.6, color: colors.text },
-  date: { fontSize: 16, lineHeight: 22, fontWeight: "800", color: "#9CC2FF" },
+  date: { fontSize: 16, lineHeight: 22, fontWeight: "800", color: "#FFB066" },
   text: { fontSize: 16, lineHeight: 23, fontWeight: "600", color: colors.text },
   muted: { fontSize: 13, lineHeight: 19, color: colors.muted },
   error: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: "#FF8A8A" }

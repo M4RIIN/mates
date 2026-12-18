@@ -15,7 +15,7 @@ export function QuickActionTile({ label, icon: Icon, onPress, highlighted = fals
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={label} pressedScale={0.94} onPress={onPress} containerStyle={styles.container}>
       <GlassSurface radius={radii.lg} tone={highlighted ? "primary" : "neutral"} interactive style={styles.tile}>
-        <Icon size={24} color={highlighted ? colors.white : colors.primary} strokeWidth={2.4} />
+        <Icon size={24} color={highlighted ? colors.onAccent : colors.primary} strokeWidth={2.4} />
         <Text style={styles.label}>{label}</Text>
       </GlassSurface>
     </PressableScale>

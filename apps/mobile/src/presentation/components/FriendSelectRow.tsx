@@ -21,7 +21,7 @@ export function FriendSelectRow({ pseudo, publicTag, checked, index, onToggle }:
   }, [checked, selection]);
 
   const rowStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(selection.value, [0, 1], ["rgba(255,255,255,0.06)", "rgba(61,139,255,0.22)"]),
+    backgroundColor: interpolateColor(selection.value, [0, 1], ["rgba(255,255,255,0.06)", "rgba(255,106,0,0.22)"]),
     borderColor: interpolateColor(selection.value, [0, 1], [colors.hairline, colors.primary])
   }));
   const badgeStyle = useAnimatedStyle(() => ({
@@ -53,7 +53,7 @@ export function FriendSelectRow({ pseudo, publicTag, checked, index, onToggle }:
           </View>
           <Animated.View style={[styles.badge, badgeStyle]}>
             <Animated.View style={checkStyle}>
-              <Check size={18} color={colors.white} strokeWidth={3} />
+              <Check size={18} color={colors.onAccent} strokeWidth={3} />
             </Animated.View>
           </Animated.View>
         </Animated.View>
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: radii.pill,
-    backgroundColor: colors.blueSoft,
+    backgroundColor: colors.accentSoft,
     alignItems: "center",
     justifyContent: "center"
   },

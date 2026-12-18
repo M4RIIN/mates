@@ -14,7 +14,7 @@ export function TextField({ label, compact = false, style, onBlur, onFocus, ...p
   const focus = useSharedValue(0);
   const frameStyle = useAnimatedStyle(() => ({
     borderColor: interpolateColor(focus.value, [0, 1], [colors.border, colors.primary]),
-    backgroundColor: interpolateColor(focus.value, [0, 1], ["rgba(255,255,255,0.07)", "rgba(61,139,255,0.14)"]),
+    backgroundColor: interpolateColor(focus.value, [0, 1], ["rgba(255,255,255,0.07)", "rgba(255,106,0,0.14)"]),
     shadowOpacity: focus.value * 0.55,
     transform: [{ scale: 1 + focus.value * 0.008 }]
   }));

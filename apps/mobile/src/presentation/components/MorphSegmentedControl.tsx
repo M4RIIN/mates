@@ -111,6 +111,6 @@ const styles = StyleSheet.create({
     fontSize: 15
   },
   labelSelected: {
-    color: colors.white
+    color: colors.onAccent
   }
 });

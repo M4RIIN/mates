@@ -22,6 +22,6 @@ export function SectionHeading({ title, count }: SectionHeadingProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingTop: spacing.xs },
   title: { color: colors.muted, fontSize: 13, lineHeight: 16, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase" },
-  badge: { minWidth: 22, paddingHorizontal: spacing.xs, paddingVertical: 2, borderRadius: radii.pill, backgroundColor: colors.blueSoft, alignItems: "center" },
+  badge: { minWidth: 22, paddingHorizontal: spacing.xs, paddingVertical: 2, borderRadius: radii.pill, backgroundColor: colors.accentSoft, alignItems: "center" },
   count: { color: colors.text, fontSize: 12, lineHeight: 16, fontWeight: "800" }
 });

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { colors, layout, spacing } from "@/shared/theme";
+import { colors, fonts, layout, spacing } from "@/shared/theme";
 
 type HeaderTone = "blue" | "red" | "yellow";
 
@@ -42,9 +42,9 @@ const styles = StyleSheet.create({
   eyebrowRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   dot: { width: 8, height: 8, borderRadius: 4, shadowOpacity: 0.9, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
   eyebrow: { color: colors.muted, fontSize: 13, lineHeight: 16, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase", flexShrink: 1 },
-  title: { color: colors.text, fontSize: 44, lineHeight: 48, fontWeight: "800", letterSpacing: -1.4 },
-  titleNarrow: { color: colors.text, fontSize: 36, lineHeight: 40, fontWeight: "800", letterSpacing: -1.1 },
-  compactTitle: { color: colors.text, fontSize: 32, lineHeight: 36, fontWeight: "800", letterSpacing: -0.9 },
-  compactTitleNarrow: { color: colors.text, fontSize: 28, lineHeight: 32, fontWeight: "800", letterSpacing: -0.8 },
+  title: { color: colors.text, fontFamily: fonts.display, fontSize: 44, lineHeight: 48, letterSpacing: -1.4 },
+  titleNarrow: { color: colors.text, fontFamily: fonts.display, fontSize: 36, lineHeight: 40, letterSpacing: -1.1 },
+  compactTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 32, lineHeight: 36, letterSpacing: -0.9 },
+  compactTitleNarrow: { color: colors.text, fontFamily: fonts.display, fontSize: 28, lineHeight: 32, letterSpacing: -0.8 },
   subtitle: { color: colors.muted, fontSize: 16, lineHeight: 22, fontWeight: "500" }
 });

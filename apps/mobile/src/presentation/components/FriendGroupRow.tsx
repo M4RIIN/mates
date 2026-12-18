@@ -54,6 +54,6 @@ const styles = StyleSheet.create({
   texts: { flex: 1, minWidth: 0, gap: 2 },
   title: { color: colors.text, fontWeight: "700", fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
   subtitle: { color: colors.muted, fontSize: 14, lineHeight: 19, fontWeight: "500" },
-  count: { minWidth: 32, paddingHorizontal: spacing.xs, paddingVertical: spacing.xxs, borderRadius: radii.pill, backgroundColor: colors.blueSoft, alignItems: "center" },
+  count: { minWidth: 32, paddingHorizontal: spacing.xs, paddingVertical: spacing.xxs, borderRadius: radii.pill, backgroundColor: colors.accentSoft, alignItems: "center" },
   countText: { color: colors.text, fontWeight: "800", fontSize: 13 }
 });

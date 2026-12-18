@@ -27,7 +27,8 @@ export function Screen({ children, scroll = true, contentStyle, dismissKeyboardO
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const isAuthenticated = useAuthStore((state) => state.token !== null);
-  const dockClearance = isAuthenticated ? layout.tabBarHeight + Math.max(insets.bottom, spacing.sm) + spacing.md : spacing.xl;
+  const hasSidebar = width >= layout.sidebarBreakpoint;
+  const dockClearance = isAuthenticated && !hasSidebar ? layout.tabBarHeight + Math.max(insets.bottom, spacing.sm) + spacing.md : spacing.xl;
   const responsiveContentStyle = width <= layout.compactWidth ? styles.contentCompact : width >= layout.tabletWidth ? styles.contentWide : null;
   const entrance = FadeInDown.duration(420).easing(Easing.out(Easing.cubic)).springify().damping(18);
   const body = (
@@ -85,9 +86,9 @@ function AuroraBackdrop({ width }: { width: number }) {
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <LinearGradient colors={["#08122B", colors.background, "#030712"]} style={StyleSheet.absoluteFill} />
-      <Animated.View style={[styles.orb, styles.orbBlue, { width: orbSize, height: orbSize, borderRadius: orbSize / 2 }, blueStyle]} />
-      <Animated.View style={[styles.orb, styles.orbCyan, { width: orbSize * 0.8, height: orbSize * 0.8, borderRadius: orbSize * 0.4 }, cyanStyle]} />
+      <LinearGradient colors={["#15100B", colors.background, "#050506"]} style={StyleSheet.absoluteFill} />
+      <Animated.View style={[styles.orb, styles.orbPrimary, { width: orbSize, height: orbSize, borderRadius: orbSize / 2 }, blueStyle]} />
+      <Animated.View style={[styles.orb, styles.orbAmber, { width: orbSize * 0.8, height: orbSize * 0.8, borderRadius: orbSize * 0.4 }, cyanStyle]} />
     </View>
   );
 }
@@ -108,6 +109,6 @@ const styles = StyleSheet.create({
   contentCompact: { paddingHorizontal: spacing.md, gap: spacing.sm },
   contentWide: { paddingHorizontal: spacing.xl, gap: spacing.lg },
   orb: { position: "absolute" },
-  orbBlue: { top: -120, right: -140, backgroundColor: "rgba(47, 111, 234, 0.34)" },
-  orbCyan: { bottom: 60, left: -160, backgroundColor: "rgba(32, 178, 220, 0.20)" }
+  orbPrimary: { top: -120, right: -140, backgroundColor: "rgba(255, 85, 0, 0.22)" },
+  orbAmber: { bottom: 60, left: -160, backgroundColor: "rgba(255, 150, 40, 0.10)" }
 });

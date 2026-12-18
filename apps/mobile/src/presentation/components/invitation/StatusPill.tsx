@@ -13,7 +13,7 @@ const toneStyles: Record<StatusTone, { background: string; text: string }> = {
   success: { background: colors.greenSoft, text: colors.green },
   warning: { background: colors.yellowSoft, text: colors.yellow },
   danger: { background: colors.redSoft, text: "#FF8A8A" },
-  info: { background: colors.blueSoft, text: "#9CC2FF" },
+  info: { background: colors.accentSoft, text: "#FFB066" },
   neutral: { background: colors.surface, text: colors.muted }
 };
 

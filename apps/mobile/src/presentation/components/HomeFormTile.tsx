@@ -42,7 +42,7 @@ export function HomeFormTile({ icon: Icon, label, value, complete, accessibility
 
 const styles = StyleSheet.create({
   tile: { minHeight: 68, flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  badge: { width: 40, height: 40, borderRadius: radii.pill, backgroundColor: colors.blueSoft, alignItems: "center", justifyContent: "center" },
+  badge: { width: 40, height: 40, borderRadius: radii.pill, backgroundColor: colors.accentSoft, alignItems: "center", justifyContent: "center" },
   badgeComplete: { backgroundColor: colors.greenSoft },
   texts: { flex: 1, minWidth: 0, gap: 2 },
   label: { color: colors.muted, fontSize: 12, lineHeight: 15, fontWeight: "700", letterSpacing: 0.5, textTransform: "uppercase" },

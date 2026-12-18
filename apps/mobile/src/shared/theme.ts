@@ -1,33 +1,41 @@
 export const colors = {
-  background: "#050B1A",
-  backgroundRaised: "#0B1630",
+  background: "#070709",
+  backgroundRaised: "#111114",
   surface: "rgba(255, 255, 255, 0.08)",
   surfaceStrong: "rgba(255, 255, 255, 0.14)",
-  surfaceSolid: "#101B35",
-  text: "#F4F7FF",
-  muted: "rgba(226, 234, 255, 0.64)",
+  surfaceSolid: "#17171B",
+  text: "#FFFFFF",
+  muted: "#9CA3AF",
   border: "rgba(255, 255, 255, 0.16)",
   borderStrong: "rgba(255, 255, 255, 0.28)",
   hairline: "rgba(255, 255, 255, 0.09)",
   highlight: "rgba(255, 255, 255, 0.42)",
-  primary: "#3D8BFF",
-  primaryPressed: "#2A6FE0",
-  primaryGlow: "rgba(61, 139, 255, 0.45)",
+  primary: "#FF6A00",
+  primaryPressed: "#E04F00",
+  primaryGlow: "rgba(255, 85, 0, 0.5)",
   red: "#FF5C5C",
   redPressed: "#E04444",
   yellow: "#FFD60A",
   yellowPressed: "#E6BF00",
   green: "#34D399",
-  ink: "#F4F7FF",
-  onAccent: "#04101F",
+  ink: "#FFFFFF",
+  onAccent: "#1A0A00",
   white: "#FFFFFF",
-  cream: "#F4F7FF",
-  blueSoft: "rgba(61, 139, 255, 0.20)",
+  cream: "#FFFFFF",
+  accentSoft: "rgba(255, 106, 0, 0.18)",
+  accentText: "#FFB066",
   redSoft: "rgba(255, 92, 92, 0.18)",
   yellowSoft: "rgba(255, 214, 10, 0.16)",
   greenSoft: "rgba(52, 211, 153, 0.18)",
   navyWash: "rgba(255, 255, 255, 0.05)",
-  scrim: "rgba(2, 6, 16, 0.62)"
+  scrim: "rgba(3, 3, 5, 0.68)"
+} as const;
+
+export const accentGradient = ["#FF8800", "#FF5500"] as const;
+
+export const fonts = {
+  display: "SpaceGrotesk_700Bold",
+  displayMedium: "SpaceGrotesk_500Medium"
 } as const;
 
 export const spacing = {
@@ -57,7 +65,9 @@ export const layout = {
   maxWidth: 720,
   compactWidth: 390,
   tabletWidth: 720,
-  tabBarHeight: 74
+  tabBarHeight: 74,
+  sidebarBreakpoint: 1024,
+  sidebarWidth: 88
 } as const;
 
 export const motion = {
@@ -82,7 +92,7 @@ export const shadows = {
     elevation: 10
   },
   glow: {
-    shadowColor: "#3D8BFF",
+    shadowColor: "#FF6A00",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.55,
     shadowRadius: 22,

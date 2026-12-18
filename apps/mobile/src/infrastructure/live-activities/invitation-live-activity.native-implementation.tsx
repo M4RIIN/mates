@@ -68,7 +68,7 @@ const InvitationActivityLayout = (props: InvitationLiveActivityProps, environmen
         <HStack>
           {timer}
           <Spacer />
-          <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#1D4ED8")]}>
+          <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#E85D00")]}>
             {props.statusText}
           </Text>
         </HStack>
@@ -100,7 +100,7 @@ const InvitationActivityLayout = (props: InvitationLiveActivityProps, environmen
     expandedCenter: timer,
     expandedBottom: (
       <VStack modifiers={[padding({ horizontal: 12, bottom: 12 })]}>
-        <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#1D4ED8")]}>
+        <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#E85D00")]}>
           {props.statusText}
         </Text>
       </VStack>

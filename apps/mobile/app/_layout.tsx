@@ -1,3 +1,4 @@
+import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold, useFonts } from "@expo-google-fonts/space-grotesk";
 import { Stack } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { AppNavigation, ProfileHeaderButton } from "@/presentation/components/AppNavigation";
@@ -6,13 +7,18 @@ import { queryClient } from "@/infrastructure/api/query-client";
 import { useAuthStore } from "@/infrastructure/storage/auth-store";
 import { useNotificationNavigation, useRegisterPushNotifications } from "@/presentation/hooks/usePushNotifications";
 import { useRealtimeUpdates } from "@/presentation/hooks/useRealtimeUpdates";
-import { colors } from "@/shared/theme";
+import { colors, fonts } from "@/shared/theme";
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({ SpaceGrotesk_500Medium, SpaceGrotesk_700Bold });
   const token = useAuthStore((state) => state.token);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const isAuthenticated = hasHydrated && token !== null;
   const isGuest = hasHydrated && token === null;
+
+  if (!fontsLoaded) {
+    return <View style={styles.shell} />;
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -33,7 +39,7 @@ export default function RootLayout() {
               },
               headerTitleStyle: {
                 color: colors.text,
-                fontWeight: "700"
+                fontFamily: fonts.display
               },
               animation: "slide_from_right",
               animationDuration: 320,

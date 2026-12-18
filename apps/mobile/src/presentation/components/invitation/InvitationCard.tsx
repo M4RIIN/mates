@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md
   },
   texts: { flex: 1, gap: spacing.xxs },
-  date: { color: "#9CC2FF", fontSize: 13, lineHeight: 17, fontWeight: "800", letterSpacing: 0.2 },
+  date: { color: "#FFB066", fontSize: 13, lineHeight: 17, fontWeight: "800", letterSpacing: 0.2 },
   title: { color: colors.text, fontSize: 18, lineHeight: 23, fontWeight: "800", letterSpacing: -0.3 },
   subtitle: { color: colors.muted, fontSize: 14, lineHeight: 19, fontWeight: "500", marginBottom: spacing.xxs }
 });

@@ -31,8 +31,8 @@ export function RecipientRow({ name, statusLabel, tone, note, index }: Recipient
 
 const styles = StyleSheet.create({
   row: { minHeight: 68, flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  avatar: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: colors.blueSoft },
-  initial: { color: "#9CC2FF", fontSize: 18, fontWeight: "800" },
+  avatar: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: colors.accentSoft },
+  initial: { color: "#FFB066", fontSize: 18, fontWeight: "800" },
   texts: { flex: 1, gap: spacing.xxs },
   name: { color: colors.text, fontSize: 17, lineHeight: 22, fontWeight: "700", letterSpacing: -0.2 },
   note: { color: colors.muted, fontSize: 14, lineHeight: 19, fontWeight: "500" }

@@ -24,7 +24,7 @@ export function ProfileShareCard({ link, onShare, onCopyLink }: ProfileShareCard
           accessibilityLabel="QR code de mon profil, également disponible par le lien et le bouton Copier"
           style={styles.qr}
         >
-          <QRCode value={link} size={188} quietZone={10} ecl="M" color="#050B1A" backgroundColor="#ffffff" />
+          <QRCode value={link} size={188} quietZone={10} ecl="M" color="#070709" backgroundColor="#ffffff" />
         </View>
         <Text selectable numberOfLines={2} style={styles.link}>{link}</Text>
         <View style={styles.actions}>

@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    backgroundColor: "rgba(4, 16, 31, 0.45)",
+    backgroundColor: "rgba(7, 7, 9, 0.45)",
     shadowOpacity: 0.7,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 0 }

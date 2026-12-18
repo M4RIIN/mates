@@ -89,7 +89,7 @@ function PillAction({ icon: Icon, label, accessibilityLabel, onPress }: PillActi
 const styles = StyleSheet.create({
   column: { gap: spacing.sm },
   summary: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  pin: { width: 44, height: 44, borderRadius: radii.pill, backgroundColor: colors.blueSoft, alignItems: "center", justifyContent: "center" },
+  pin: { width: 44, height: 44, borderRadius: radii.pill, backgroundColor: colors.accentSoft, alignItems: "center", justifyContent: "center" },
   summaryTexts: { flex: 1, minWidth: 0, gap: 2 },
   placeName: { color: colors.text, fontSize: 20, lineHeight: 25, fontWeight: "800", letterSpacing: -0.4 },
   address: { color: colors.muted, fontSize: 14, lineHeight: 19, fontWeight: "500" },

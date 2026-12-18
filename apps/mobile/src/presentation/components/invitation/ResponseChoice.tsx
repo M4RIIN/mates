@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   featuredContainer: { width: "100%" },
   tile: { minHeight: 132, padding: spacing.md, justifyContent: "space-between" },
   featuredTile: { minHeight: 112, flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: spacing.md },
-  bubble: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", borderWidth: 1.5, backgroundColor: "rgba(4, 16, 31, 0.35)" },
+  bubble: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", borderWidth: 1.5, backgroundColor: "rgba(7, 7, 9, 0.35)" },
   texts: { gap: 2, flexShrink: 1 },
   label: { color: colors.text, fontSize: 18, lineHeight: 22, fontWeight: "800", letterSpacing: -0.3 },
   featuredLabel: { fontSize: 24, lineHeight: 28, letterSpacing: -0.5 },

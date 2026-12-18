@@ -25,7 +25,7 @@ export function SelectableChip({ label, selected, onPress, accessibilityLabel }:
     shadowOpacity: selection.value * 0.6
   }));
   const labelStyle = useAnimatedStyle(() => ({
-    color: interpolateColor(selection.value, [0, 1], [colors.text, colors.white])
+    color: interpolateColor(selection.value, [0, 1], [colors.text, colors.onAccent])
   }));
   const checkStyle = useAnimatedStyle(() => ({
     width: selection.value * 18,
@@ -44,7 +44,7 @@ export function SelectableChip({ label, selected, onPress, accessibilityLabel }:
     >
       <Animated.View style={[styles.chip, frameStyle]}>
         <Animated.View style={[styles.check, checkStyle]}>
-          <Check size={16} color={colors.white} strokeWidth={3} />
+          <Check size={16} color={colors.onAccent} strokeWidth={3} />
         </Animated.View>
         <Animated.Text style={[styles.label, labelStyle]}>{label}</Animated.Text>
       </Animated.View>

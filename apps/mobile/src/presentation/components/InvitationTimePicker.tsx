@@ -69,9 +69,9 @@ const styles = StyleSheet.create({
     bottom: (wheelHeight - wheelItemHeight) / 2,
     height: wheelItemHeight,
     borderRadius: radii.md,
-    backgroundColor: colors.blueSoft,
+    backgroundColor: colors.accentSoft,
     borderWidth: 1,
-    borderColor: "rgba(61,139,255,0.5)"
+    borderColor: "rgba(255,106,0,0.5)"
   },
   colon: { color: colors.muted, fontSize: 30, fontWeight: "700", paddingTop: spacing.lg },
   error: { color: colors.red, fontSize: 14, lineHeight: 20, fontWeight: "600" }

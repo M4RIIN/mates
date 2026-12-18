@@ -33,7 +33,7 @@ export function ResponseStats({ yesCount, pendingCount, noCount, awaitingRespons
   return (
     <View accessibilityLiveRegion="polite" style={styles.row}>
       <StatTile value={yesCount} label="Viennent" tone="success" valueColor={colors.green} delay={0} />
-      <StatTile value={pendingCount} label={awaitingResponse ? "À répondre" : "Sans réponse"} tone="primary" valueColor="#9CC2FF" delay={60} />
+      <StatTile value={pendingCount} label={awaitingResponse ? "À répondre" : "Sans réponse"} tone="primary" valueColor="#FFB066" delay={60} />
       <StatTile value={noCount} label="Ne viennent pas" tone="neutral" valueColor={colors.text} delay={120} />
     </View>
   );

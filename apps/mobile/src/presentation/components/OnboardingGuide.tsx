@@ -89,7 +89,7 @@ export function OnboardingGuide({ user }: { user: CurrentUserDto }) {
 const styles = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: colors.scrim, justifyContent: "center", alignItems: "center", padding: spacing.md },
   cardArea: { width: "100%", maxWidth: 440, maxHeight: "95%" },
-  card: { backgroundColor: "rgba(8, 16, 36, 0.72)" },
+  card: { backgroundColor: "rgba(10, 10, 13, 0.78)" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.md, gap: spacing.sm },
   badge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.yellow, borderRadius: radii.pill, paddingHorizontal: spacing.sm, paddingVertical: 6 },
   eyebrow: { fontSize: 11, fontWeight: "900", color: colors.onAccent, letterSpacing: 0.8 },
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   step: { gap: spacing.md },
   title: { fontSize: 29, lineHeight: 34, fontWeight: "800", color: colors.text, letterSpacing: -0.8 },
   body: { color: colors.text, fontSize: 16, lineHeight: 24 },
-  location: { alignSelf: "flex-start", backgroundColor: colors.blueSoft, borderRadius: radii.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
+  location: { alignSelf: "flex-start", backgroundColor: colors.accentSoft, borderRadius: radii.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   locationText: { fontSize: 13, fontWeight: "700", color: colors.text },
   hint: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   footer: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.md },

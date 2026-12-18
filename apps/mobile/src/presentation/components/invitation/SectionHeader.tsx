@@ -23,6 +23,6 @@ export function SectionHeader({ title, count }: SectionHeaderProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.xs, paddingTop: spacing.xs },
   title: { color: colors.muted, fontSize: 13, lineHeight: 16, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase" },
-  badge: { minWidth: 24, alignItems: "center", paddingHorizontal: spacing.xs, paddingVertical: 2, borderRadius: radii.pill, backgroundColor: colors.blueSoft },
-  count: { color: "#9CC2FF", fontSize: 12, lineHeight: 16, fontWeight: "800" }
+  badge: { minWidth: 24, alignItems: "center", paddingHorizontal: spacing.xs, paddingVertical: 2, borderRadius: radii.pill, backgroundColor: colors.accentSoft },
+  count: { color: "#FFB066", fontSize: 12, lineHeight: 16, fontWeight: "800" }
 });

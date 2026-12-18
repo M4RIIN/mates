@@ -104,13 +104,13 @@ export function ProtectedInvitationButton(props: Props) {
           <GlassSurface radius={radii.pill} style={styles.fill}>
             <View onLayout={measure} style={styles.fill}>
               <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, armedTintStyle]}>
-                <LinearGradient colors={["rgba(61,139,255,0.34)", "rgba(61,139,255,0.12)"]} style={StyleSheet.absoluteFill} />
+                <LinearGradient colors={["rgba(255,106,0,0.34)", "rgba(255,106,0,0.12)"]} style={StyleSheet.absoluteFill} />
               </Animated.View>
               <HoldLiquidFill holdProgress={holdProgress} trackWidth={trackWidth} />
               <TrackLabel armed={armed} ready={ready} holding={holding} sending={sending} actionLabel={actionLabel} />
               {armed ? null : (
                 <NativeAnimated.View {...panHandlers} style={[styles.knob, knobStyle]}>
-                  <LinearGradient colors={ready ? ["#6AA6FF", "#2F6FEA"] : ["rgba(255,255,255,0.22)", "rgba(255,255,255,0.12)"]} style={styles.knobFill}>
+                  <LinearGradient colors={ready ? ["#FF8800", "#FF5500"] : ["rgba(255,255,255,0.22)", "rgba(255,255,255,0.12)"]} style={styles.knobFill}>
                     {ready ? <UnlockKeyhole size={24} color={colors.white} strokeWidth={2.4} /> : <LockKeyhole size={24} color={colors.muted} strokeWidth={2.4} />}
                   </LinearGradient>
                 </NativeAnimated.View>

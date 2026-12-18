@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: "flex-end", alignItems: "center", padding: spacing.sm },
   scrim: { backgroundColor: colors.scrim },
   sheetFrame: { width: "100%", maxHeight: "88%", flexShrink: 1 },
-  sheet: { flexShrink: 1, padding: spacing.lg, gap: spacing.md, backgroundColor: "rgba(9, 18, 40, 0.78)" },
+  sheet: { flexShrink: 1, padding: spacing.lg, gap: spacing.md, backgroundColor: "rgba(14, 14, 17, 0.82)" },
   header: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   title: { flex: 1, color: colors.text, fontSize: 26, lineHeight: 30, fontWeight: "800", letterSpacing: -0.6 },
   close: { width: 44, height: 44, alignItems: "center", justifyContent: "center" }

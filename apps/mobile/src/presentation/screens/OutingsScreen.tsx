@@ -8,6 +8,8 @@ import { EmptyState } from "@/presentation/components/EmptyState";
 import { GlassPanel } from "@/presentation/components/invitation/GlassPanel";
 import { InvitationCard } from "@/presentation/components/invitation/InvitationCard";
 import { SectionHeader } from "@/presentation/components/invitation/SectionHeader";
+import { OutingsInsights } from "@/presentation/components/invitation/OutingsInsights";
+import { buildWeekActivity } from "@/presentation/screens/outings/weekActivity";
 import { MorphSegmentedControl } from "@/presentation/components/MorphSegmentedControl";
 import { OnboardingGuide } from "@/presentation/components/OnboardingGuide";
 import { PageHeader } from "@/presentation/components/PageHeader";
@@ -83,6 +85,9 @@ export function OutingsScreen() {
     <Screen>
       {currentUser.data?.onboardingCompletedAt === null ? <OnboardingGuide key={currentUser.data.id} user={currentUser.data} /> : null}
       <PageHeader title="Sorties" subtitle={dashboard ? "Un plan t’attend ? Retrouve-le ici." : "Tes invitations et les sorties que tu organises."} tone="blue" compact />
+      {dashboard && settled && rows.length > 0 ? (
+        <OutingsInsights pendingCount={pending.length} upcomingCount={upcoming.length} week={buildWeekActivity(rows.map((row) => row.invitation.scheduledAt), now)} />
+      ) : null}
       <MorphSegmentedControl options={filters} value={filter} onChange={(next: OutingFilter) => router.setParams({ filter: next })} />
       {loading ? (
         <GlassPanel>

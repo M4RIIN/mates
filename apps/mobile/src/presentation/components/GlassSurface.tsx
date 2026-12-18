@@ -19,7 +19,7 @@ type GlassSurfaceProps = {
 
 const toneTints: Record<GlassTone, string> = {
   neutral: "rgba(255, 255, 255, 0.07)",
-  primary: "rgba(61, 139, 255, 0.26)",
+  primary: "rgba(255,106,0,0.26)",
   danger: "rgba(255, 92, 92, 0.24)",
   warm: "rgba(255, 214, 10, 0.18)",
   success: "rgba(52, 211, 153, 0.22)"
@@ -72,6 +72,7 @@ export function GlassSurface({
         pointerEvents="none"
       />
       <View style={[StyleSheet.absoluteFill, shape, styles.rim]} pointerEvents="none" />
+      <View style={[styles.topLight, { left: radius * 0.6, right: radius * 0.6 }]} pointerEvents="none" />
       {children}
     </View>
   );
@@ -80,7 +81,13 @@ export function GlassSurface({
 const styles = StyleSheet.create({
   base: {
     overflow: "hidden",
-    backgroundColor: Platform.OS === "android" ? "rgba(16, 27, 53, 0.82)" : "transparent"
+    backgroundColor: Platform.OS === "android" ? "rgba(22, 22, 26, 0.86)" : "transparent"
+  },
+  topLight: {
+    position: "absolute",
+    top: 0,
+    height: 1,
+    backgroundColor: colors.highlight
   },
   rim: {
     borderWidth: StyleSheet.hairlineWidth * 1.5,

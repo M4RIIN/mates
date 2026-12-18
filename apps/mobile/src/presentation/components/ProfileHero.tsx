@@ -32,6 +32,6 @@ const styles = StyleSheet.create({
   avatarGlow: { borderRadius: 44, ...shadows.glow, marginBottom: spacing.xs },
   eyebrow: { color: colors.muted, fontSize: 12, lineHeight: 16, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase" },
   name: { color: colors.text, fontSize: 30, lineHeight: 36, fontWeight: "800", letterSpacing: -0.8 },
-  tagPill: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radii.pill, backgroundColor: colors.blueSoft, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: colors.primary },
+  tagPill: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radii.pill, backgroundColor: colors.accentSoft, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: colors.primary },
   tag: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: "800" }
 });
