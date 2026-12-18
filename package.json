@@ -22,6 +22,6 @@
     "migrate:api": "pnpm --filter @mates/api db:migrate"
   },
   "dependencies": {
-    "expo": "~57.0.26"
+    "expo": "~58.1.4"
   }
 }

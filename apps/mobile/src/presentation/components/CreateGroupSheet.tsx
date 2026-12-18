@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 import Animated, { FadeIn, SlideInDown } from "react-native-reanimated";
 import { router } from "expo-router";
 import { UserPlus } from "lucide-react-native";
@@ -29,7 +29,7 @@ export function CreateGroupSheet({ visible, onClose }: CreateGroupSheetProps) {
   const [name, setName] = useState("");
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const sending = useRef(false);
-  const body = useRef<ScrollView>(null);
+  const body = useRef<ScrollViewInstance>(null);
   const friends = useFriends();
   const createFriendGroup = useCreateFriendGroup();
 
