@@ -30,15 +30,16 @@ const InvitationActivityLayout = (props: InvitationLiveActivityProps, environmen
     minute: "2-digit"
   });
 
-  const timer = hasStarted ? (
-    <Text modifiers={[font({ size: 20, weight: "bold" }), foregroundStyle("#0F172A")]}>{hasEnded ? "Terminée" : "En cours"}</Text>
-  ) : (
-    <Text
-      timerInterval={{ lower: countdownLower, upper: scheduledAt }}
-      countsDown
-      modifiers={[font({ size: 20, weight: "bold" }), foregroundStyle("#0F172A")]}
-    />
-  );
+  const buildTimer = (color: string) =>
+    hasStarted ? (
+      <Text modifiers={[font({ size: 20, weight: "bold" }), foregroundStyle(color)]}>{hasEnded ? "Terminée" : "En cours"}</Text>
+    ) : (
+      <Text
+        timerInterval={{ lower: countdownLower, upper: scheduledAt }}
+        countsDown
+        modifiers={[font({ size: 20, weight: "bold" }), foregroundStyle(color)]}
+      />
+    );
 
   return {
     banner: (
@@ -66,7 +67,7 @@ const InvitationActivityLayout = (props: InvitationLiveActivityProps, environmen
         </HStack>
         {!hasStarted ? <ProgressView timerInterval={{ lower: countdownLower, upper: scheduledAt }} countsDown /> : null}
         <HStack>
-          {timer}
+          {buildTimer("#0F172A")}
           <Spacer />
           <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#E85D00")]}>
             {props.statusText}
@@ -75,29 +76,29 @@ const InvitationActivityLayout = (props: InvitationLiveActivityProps, environmen
       </VStack>
     ),
     compactLeading: (
-      <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#0F172A")]}>Mates</Text>
+      <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#FFFFFF")]}>Mates</Text>
     ),
-    compactTrailing: timer,
+    compactTrailing: buildTimer("#FFFFFF"),
     minimal: (
-      <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#0F172A")]}>M</Text>
+      <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#FFFFFF")]}>M</Text>
     ),
     expandedLeading: (
       <VStack>
-        <Text modifiers={[font({ size: 16, weight: "bold" }), foregroundStyle("#0F172A")]}>
+        <Text modifiers={[font({ size: 16, weight: "bold" }), foregroundStyle("#FFFFFF")]}>
           {props.placeName}
         </Text>
-        <Text modifiers={[font({ size: 12 }), foregroundStyle("#475569")]}>{props.placeAddress}</Text>
+        <Text modifiers={[font({ size: 12 }), foregroundStyle("#CBD5E1")]}>{props.placeAddress}</Text>
       </VStack>
     ),
     expandedTrailing: (
       <VStack modifiers={[frame({ alignment: "trailing" })]}>
-        <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#475569")]}>RDV</Text>
-        <Text modifiers={[font({ size: 18, weight: "bold" }), foregroundStyle("#0F172A")]}>
+        <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#CBD5E1")]}>RDV</Text>
+        <Text modifiers={[font({ size: 18, weight: "bold" }), foregroundStyle("#FFFFFF")]}>
           {scheduledTimeLabel}
         </Text>
       </VStack>
     ),
-    expandedCenter: timer,
+    expandedCenter: buildTimer("#FFFFFF"),
     expandedBottom: (
       <VStack modifiers={[padding({ horizontal: 12, bottom: 12 })]}>
         <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle("#E85D00")]}>
