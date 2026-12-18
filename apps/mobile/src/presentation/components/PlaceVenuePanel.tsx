@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
 import { CarFront, MapPinned, UtensilsCrossed } from "lucide-react-native";
 import { AppButton } from "@/presentation/components/AppButton";
 import { useApiClient } from "@/presentation/hooks/useApiClient";
 import { openDirectionsChooser, openTheFork, openUber } from "@/presentation/utils/place-links";
-import { borders, colors, radii, spacing } from "@/shared/theme";
+import { GlassSurface } from "@/presentation/components/GlassSurface";
+import { colors, radii, spacing } from "@/shared/theme";
 import { validCoordinates, type Coordinates } from "@/domain/place/coordinates";
 import { PlaceMap } from "./PlaceMap";
 
@@ -77,22 +79,22 @@ export function PlaceVenuePanel({
   }
 
   return (
-    <View style={[styles.panel, compact ? styles.panelCompact : null]}>
+    <GlassSurface radius={radii.lg} style={[styles.panel, compact ? styles.panelCompact : null]}>
       <View style={styles.header}>
         <Text style={styles.label}>Lieu</Text>
         <View style={styles.badge}>
-          <MapPinned size={14} color={colors.ink} strokeWidth={3} />
+          <MapPinned size={16} color={colors.primary} strokeWidth={2.4} />
         </View>
       </View>
 
       {canRenderInteractiveMap ? (
-        <View style={[styles.mapFrame, compact ? styles.mapFrameCompact : null]}>
+        <Animated.View entering={FadeIn.duration(420)} style={[styles.mapFrame, compact ? styles.mapFrameCompact : null]}>
           <PlaceMap destination={destination} currentPosition={position} title={title} />
-        </View>
+        </Animated.View>
       ) : (
         <View style={[styles.mapFallback, compact ? styles.mapFallbackCompact : null]}>
           <View style={styles.fallbackIcon}>
-            <MapPinned size={24} color={colors.white} strokeWidth={3} />
+            <MapPinned size={24} color={colors.primary} strokeWidth={2.4} />
           </View>
           <Text style={styles.fallbackText}>
             {hasCoordinates ? showTransportActions ? "Carte indisponible sur ce support. Utilise l’itinéraire pour rejoindre le lieu." : "Carte indisponible sur ce support." : "Carte indisponible pour ce lieu."}
@@ -100,10 +102,12 @@ export function PlaceVenuePanel({
         </View>
       )}
 
-      {position !== null || destination !== null ? <View style={styles.legend}>
-        {position !== null ? <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: colors.primary }]} /><Text style={styles.legendText}>Ta position</Text></View> : null}
-        {destination !== null ? <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: colors.red }]} /><Text style={styles.legendText}>Lieu choisi</Text></View> : null}
-      </View> : null}
+      {position !== null || destination !== null ? (
+        <Animated.View layout={LinearTransition.springify()} style={styles.legend}>
+          {position !== null ? <LegendItem color={colors.primary} text="Ta position" /> : null}
+          {destination !== null ? <LegendItem color={colors.red} text="Lieu choisi" /> : null}
+        </Animated.View>
+      ) : null}
 
       {address !== null && address !== undefined ? <Text style={styles.address}>{address}</Text> : null}
 
@@ -118,7 +122,7 @@ export function PlaceVenuePanel({
               loading={isUberOpening}
               disabled={!hasCoordinates}
               variant="secondary"
-              icon={<CarFront size={18} color={colors.ink} strokeWidth={3} />}
+              icon={<CarFront size={18} color={colors.text} strokeWidth={2.4} />}
             />
           </View>
           <View style={styles.actionItem}>
@@ -126,7 +130,7 @@ export function PlaceVenuePanel({
               title="Itinéraire"
               onPress={() => openDirectionsChooser(place)}
               variant="primary"
-              icon={<MapPinned size={18} color={colors.white} strokeWidth={3} />}
+              icon={<MapPinned size={18} color={colors.white} strokeWidth={2.4} />}
             />
           </View>
         </View>
@@ -141,110 +145,42 @@ export function PlaceVenuePanel({
             }}
             loading={isReserveOpening}
             variant="success"
-            icon={<UtensilsCrossed size={18} color={colors.ink} strokeWidth={3} />}
+            icon={<UtensilsCrossed size={18} color={colors.onAccent} strokeWidth={2.4} />}
           />
         </View>
       ) : null}
+    </GlassSurface>
+  );
+}
+
+function LegendItem({ color, text }: { color: string; text: string }) {
+  return (
+    <View style={styles.legendItem}>
+      <View style={[styles.legendDot, { backgroundColor: color, shadowColor: color }]} />
+      <Text style={styles.legendText}>{text}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: {
-    borderRadius: radii.md,
-    borderWidth: borders.regular,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceStrong,
-    padding: spacing.md,
-    gap: spacing.sm
-  },
-  panelCompact: {
-    padding: spacing.sm,
-    gap: spacing.xs
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between"
-  },
-  label: {
-    color: colors.text,
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: "900",
-    textTransform: "uppercase"
-  },
-  badge: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: borders.regular,
-    borderColor: colors.border,
-    backgroundColor: colors.yellow,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  mapFrame: {
-    overflow: "hidden",
-    borderRadius: radii.md,
-    borderWidth: borders.regular,
-    borderColor: colors.border,
-    backgroundColor: colors.blueSoft,
-    height: 260
-  },
-  mapFrameCompact: {
-    height: 230
-  },
+  panel: { padding: spacing.md, gap: spacing.sm },
+  panelCompact: { padding: spacing.sm, gap: spacing.xs },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  label: { color: colors.muted, fontSize: 13, lineHeight: 16, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase" },
+  badge: { width: 32, height: 32, borderRadius: radii.pill, backgroundColor: colors.blueSoft, alignItems: "center", justifyContent: "center" },
+  mapFrame: { overflow: "hidden", borderRadius: radii.md, backgroundColor: colors.backgroundRaised, height: 260 },
+  mapFrameCompact: { height: 200 },
   legend: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   legendItem: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  legendDot: { width: 10, height: 10, borderRadius: 5 },
-  legendText: { color: colors.muted, fontSize: 12, fontWeight: "700" },
-  mapFallback: {
-    minHeight: 148,
-    borderRadius: radii.md,
-    borderWidth: borders.regular,
-    borderColor: colors.border,
-    backgroundColor: colors.blueSoft,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.md,
-    gap: spacing.sm
-  },
-  mapFallbackCompact: {
-    minHeight: 128
-  },
-  fallbackIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: borders.regular,
-    borderColor: colors.border,
-    backgroundColor: colors.red,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  fallbackText: {
-    color: colors.muted,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: "700",
-    textAlign: "center"
-  },
-  address: {
-    color: colors.muted,
-    fontSize: 14,
-    lineHeight: 19,
-    fontWeight: "700"
-  },
-  actions: {
-    flexDirection: "row",
-    gap: spacing.sm
-  },
+  legendDot: { width: 10, height: 10, borderRadius: 5, shadowOpacity: 0.9, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  legendText: { color: colors.muted, fontSize: 13, lineHeight: 18, fontWeight: "600" },
+  mapFallback: { minHeight: 148, borderRadius: radii.md, backgroundColor: colors.navyWash, alignItems: "center", justifyContent: "center", padding: spacing.md, gap: spacing.sm },
+  mapFallbackCompact: { minHeight: 128 },
+  fallbackIcon: { width: 48, height: 48, borderRadius: radii.pill, backgroundColor: colors.blueSoft, alignItems: "center", justifyContent: "center" },
+  fallbackText: { color: colors.muted, fontSize: 14, lineHeight: 20, fontWeight: "500", textAlign: "center" },
+  address: { color: colors.muted, fontSize: 15, lineHeight: 20, fontWeight: "500" },
+  actions: { flexDirection: "row", gap: spacing.sm },
   actionsStacked: { flexDirection: "column" },
-  actionItem: {
-    flex: 1
-  },
-  reserveRow: {
-    marginTop: spacing.xxs
-  }
+  actionItem: { flex: 1 },
+  reserveRow: { marginTop: spacing.xxs }
 });

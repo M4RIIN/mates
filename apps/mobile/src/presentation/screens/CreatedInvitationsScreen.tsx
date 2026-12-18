@@ -1,7 +1,8 @@
 import { ActivityIndicator } from "react-native";
 import { router } from "expo-router";
 import { EmptyState } from "@/presentation/components/EmptyState";
-import { ListRow } from "@/presentation/components/ListRow";
+import { InvitationCard } from "@/presentation/components/invitation/InvitationCard";
+import { guestCount } from "@/presentation/components/invitation/invitationLabels";
 import { PageHeader } from "@/presentation/components/PageHeader";
 import { Screen } from "@/presentation/components/Screen";
 import { useCreatedInvitations } from "@/presentation/hooks/useInvitations";
@@ -20,13 +21,16 @@ export function CreatedInvitationsScreen() {
         tone="red"
         compact
       />
-      {invitations.isLoading ? <ActivityIndicator color={colors.primary} /> : null}
-      {invitations.data?.length === 0 ? <EmptyState title="Aucune invitation créée" /> : null}
-      {invitations.data?.map((invitation) => (
-        <ListRow
+      {invitations.isLoading ? <ActivityIndicator accessibilityLabel="Chargement des invitations" color={colors.primary} /> : null}
+      {invitations.data?.length === 0 ? <EmptyState title="Aucune invitation créée" subtitle="Propose une sortie à tes amis, elle apparaîtra ici." /> : null}
+      {invitations.data?.map((invitation, index) => (
+        <InvitationCard
           key={invitation.id}
+          index={index}
           title={invitation.placeName}
-          subtitle={`${formatDateTime(invitation.scheduledAt)} · ${invitation.recipients.length + (invitation.guestResponses?.length ?? 0)} invité(s)`}
+          dateLabel={formatDateTime(invitation.scheduledAt)}
+          subtitle={`${guestCount(invitation)} invité(s)`}
+          badge={invitation.canceledAt !== null ? { label: "Annulée", tone: "danger" } : undefined}
           onPress={() => router.push({ pathname: "/invitations/created/[id]", params: { id: invitation.id } })}
         />
       ))}

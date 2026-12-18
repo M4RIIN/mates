@@ -18,8 +18,8 @@ type AppButtonProps = {
 };
 
 const solidGradients: Record<Exclude<ButtonVariant, "secondary">, readonly [string, string]> = {
-  primary: ["#6AA6FF", "#2F6FEA"],
-  danger: ["#FF8585", "#E04444"],
+  primary: ["#3D84F5", "#1D58D0"],
+  danger: ["#E5484D", "#C42B31"],
   success: ["#FFE45C", "#F2B705"]
 };
 

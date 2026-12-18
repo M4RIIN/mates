@@ -1,59 +1,78 @@
-import { useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { X } from "lucide-react-native";
+import { useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import { AppButton } from "./AppButton";
+import { GlassSheetModal } from "./GlassSheetModal";
+import { SelectableChip } from "./SelectableChip";
+import { TimeWheel, wheelHeight, wheelItemHeight } from "./TimeWheel";
+import { getQuickTimes } from "@/domain/invitation/quick-times";
 import { getInvitationTimeError } from "@/domain/invitation/schedule";
 import { useInvitationClock } from "@/presentation/hooks/useInvitationClock";
-import { borders, colors, radii, spacing } from "@/shared/theme";
+import { colors, radii, spacing } from "@/shared/theme";
 
-export function InvitationTimePicker({ hour, minute, onClose, onConfirm }: {
-  hour: string; minute: string; onClose: () => void; onConfirm: (hour: string, minute: string) => void;
-}) {
+type InvitationTimePickerProps = {
+  hour: string;
+  minute: string;
+  onClose: () => void;
+  onConfirm: (hour: string, minute: string) => void;
+};
+
+export function InvitationTimePicker({ hour, minute, onClose, onConfirm }: InvitationTimePickerProps) {
   const [draftHour, setHour] = useState(hour);
   const [draftMinute, setMinute] = useState(minute);
   const now = useInvitationClock();
   const error = getInvitationTimeError(draftHour, draftMinute, now);
-  return <Modal transparent visible animationType="fade" onRequestClose={onClose}>
-    <View style={styles.scrim}><View accessibilityViewIsModal style={styles.card}>
-      <View style={styles.header}><Text accessibilityRole="header" style={styles.title}>Aujourd’hui · {draftHour}:{draftMinute}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Annuler le choix de l’heure" onPress={onClose} style={styles.close}><X color={colors.ink} size={22} /></Pressable></View>
-      <View style={styles.columns}><TimeColumn label="Heure" count={24} value={draftHour} update={setHour} /><TimeColumn label="Minute" count={60} value={draftMinute} update={setMinute} /></View>
-      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-      <AppButton title="Valider l’heure" disabled={error !== null} onPress={() => {
-        if (getInvitationTimeError(draftHour, draftMinute) === null) onConfirm(draftHour, draftMinute);
-      }} />
-    </View></View>
-  </Modal>;
-}
+  const quickTimes = getQuickTimes(now);
 
-function TimeColumn({ label, count, value, update }: { label: string; count: number; value: string; update: (value: string) => void }) {
-  const scroll = useRef<ScrollView>(null);
-  const initialOffset = useRef(Math.max(0, Number(value) - 1) * 44);
-  const positioned = useRef(false);
-  return <View style={styles.column}><Text style={styles.label}>{label}</Text>
-    <ScrollView ref={scroll} style={styles.options} onContentSizeChange={() => {
-      if (!positioned.current) { positioned.current = true; scroll.current?.scrollTo({ y: initialOffset.current, animated: false }); }
-    }}>
-      {Array.from({ length: count }, (_, i) => String(i).padStart(2, "0")).map((option) => (
-        <Pressable key={option} accessibilityRole="radio" accessibilityLabel={`${label} ${option}`} accessibilityState={{ checked: value === option }}
-          onPress={() => update(option)} style={[styles.option, value === option && styles.selected]}><Text style={styles.value}>{option}</Text></Pressable>
-      ))}
-    </ScrollView>
-  </View>;
+  return (
+    <GlassSheetModal title={`Aujourd’hui · ${draftHour}:${draftMinute}`} closeLabel="Annuler le choix de l’heure" onDismiss={onClose} maxWidth={460}>
+      {(dismiss) => (
+        <>
+          {quickTimes.length > 0 ? (
+            <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickRow}>
+              {quickTimes.map((quick) => (
+                <SelectableChip
+                  key={quick.label}
+                  label={quick.label}
+                  accessibilityLabel={`${quick.label}, ${quick.hour}:${quick.minute}`}
+                  selected={quick.hour === draftHour && quick.minute === draftMinute}
+                  onPress={() => { setHour(quick.hour); setMinute(quick.minute); }}
+                />
+              ))}
+            </ScrollView>
+          ) : null}
+          <View style={styles.wheels}>
+            <View pointerEvents="none" style={styles.band} />
+            <TimeWheel label="Heure" count={24} value={draftHour} onChange={setHour} />
+            <Text style={styles.colon}>:</Text>
+            <TimeWheel label="Minute" count={60} value={draftMinute} onChange={setMinute} />
+          </View>
+          {error ? <Animated.Text entering={FadeIn} exiting={FadeOut} layout={LinearTransition} accessibilityRole="alert" style={styles.error}>{error}</Animated.Text> : null}
+          <AppButton
+            title="Valider l’heure"
+            disabled={error !== null}
+            onPress={() => dismiss(() => { if (getInvitationTimeError(draftHour, draftMinute) === null) onConfirm(draftHour, draftMinute); })}
+          />
+        </>
+      )}
+    </GlassSheetModal>
+  );
 }
 
 const styles = StyleSheet.create({
-  scrim: { flex: 1, justifyContent: "center", padding: spacing.md, backgroundColor: "rgba(7, 26, 45, 0.3)" },
-  card: { width: "100%", maxWidth: 460, maxHeight: "85%", alignSelf: "center", padding: spacing.md, gap: spacing.sm, borderRadius: radii.md, borderWidth: borders.regular, borderColor: colors.border, backgroundColor: colors.background },
-  header: { flexDirection: "row", gap: spacing.sm, alignItems: "center" },
-  title: { flex: 1, color: colors.ink, fontSize: 20, fontWeight: "900" },
-  close: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  columns: { flexDirection: "row", gap: spacing.md, flexShrink: 1 },
-  column: { flex: 1, flexShrink: 1 },
-  label: { color: colors.ink, fontSize: 14, fontWeight: "800", paddingBottom: spacing.xs },
-  options: { height: 220, flexShrink: 1 },
-  option: { height: 44, alignItems: "center", justifyContent: "center", borderRadius: radii.md },
-  selected: { backgroundColor: colors.blueSoft },
-  value: { color: colors.ink, fontWeight: "800", fontSize: 20 },
-  error: { color: colors.redPressed, fontSize: 14 }
+  quickRow: { gap: spacing.xs, paddingVertical: spacing.xxs },
+  wheels: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  band: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: (wheelHeight - wheelItemHeight) / 2,
+    height: wheelItemHeight,
+    borderRadius: radii.md,
+    backgroundColor: colors.blueSoft,
+    borderWidth: 1,
+    borderColor: "rgba(61,139,255,0.5)"
+  },
+  colon: { color: colors.muted, fontSize: 30, fontWeight: "700", paddingTop: spacing.lg },
+  error: { color: colors.red, fontSize: 14, lineHeight: 20, fontWeight: "600" }
 });
