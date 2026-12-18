@@ -16,7 +16,7 @@ export function HoldLiquidFill({ holdProgress, trackWidth }: HoldLiquidFillProps
 
   return (
     <Animated.View pointerEvents="none" style={[styles.fill, fillStyle]}>
-      <LinearGradient colors={["#FF5500", colors.primary, "#FFB066"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={["#FFB066", "#FFC58A", "#FFE0BF"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
       <View style={styles.sheen} />
       <View style={styles.meniscus} />
     </Animated.View>

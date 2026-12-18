@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import { haptics } from "@/shared/haptics";
 import { springs } from "@/shared/theme";
 
@@ -25,6 +25,8 @@ export function PressableScale({
   ...rest
 }: PressableScaleProps) {
   const scale = useSharedValue(1);
+  const reduceMotion = useReducedMotion();
+  const restingScale = reduceMotion ? 1 : pressedScale;
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
   return (
@@ -32,7 +34,7 @@ export function PressableScale({
       {...rest}
       disabled={disabled}
       onPressIn={(event) => {
-        scale.value = withSpring(pressedScale, springs.press);
+        scale.value = withSpring(restingScale, springs.press);
         onPressIn?.(event);
       }}
       onPressOut={(event) => {

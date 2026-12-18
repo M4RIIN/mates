@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill
   },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  label: { fontSize: 12, lineHeight: 16, fontWeight: "800", letterSpacing: 0.2 }
+  label: { fontSize: 13, lineHeight: 17, fontWeight: "800", letterSpacing: 0.2 }
 });

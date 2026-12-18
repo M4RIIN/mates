@@ -1,6 +1,7 @@
 import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold, useFonts } from "@expo-google-fonts/space-grotesk";
 import type { ComponentProps } from "react";
 import { Stack } from "expo-router";
+import { ReducedMotionConfig, ReduceMotion } from "react-native-reanimated";
 import { StyleSheet, View } from "react-native";
 import { AppNavigation, ProfileHeaderButton } from "@/presentation/components/AppNavigation";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -23,6 +24,7 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <ReducedMotionConfig mode={ReduceMotion.System} />
       <RealtimeBridge />
       <NotificationBridge />
       <View style={styles.shell}>
@@ -32,11 +34,9 @@ export default function RootLayout() {
               headerBackTitle: "Retour",
               headerTintColor: colors.text,
               headerShadowVisible: false,
-              headerTransparent: true,
-              headerBlurEffect: "systemChromeMaterialDark",
               headerRight: () => isAuthenticated ? <ProfileHeaderButton /> : null,
               headerStyle: {
-                backgroundColor: "transparent"
+                backgroundColor: colors.background
               },
               headerTitleStyle: {
                 color: colors.text,

@@ -74,7 +74,7 @@ export function ProfileScreen() {
   }
 
   return (
-    <Screen>
+    <Screen dock={false}>
       <PageHeader eyebrow="Compte" title="Profil" subtitle="Identité publique" compact />
       <ProfileHero pseudo={user?.pseudo ?? "-"} publicTag={user?.publicTag ?? "-"} eyebrow="Mon identifiant public" />
       {user?.publicTag ? (
