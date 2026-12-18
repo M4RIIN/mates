@@ -5,8 +5,9 @@ import { JoseTokenService } from "../src/infrastructure/security/jose-token-serv
 
 let config: AppleConfig;
 let appleKey: Awaited<ReturnType<typeof generateKeyPair>>;
+let developerKey: Awaited<ReturnType<typeof generateKeyPair>>;
 beforeAll(async () => {
-  const developerKey = await generateKeyPair("ES256");
+  developerKey = await generateKeyPair("ES256", { extractable: true });
   appleKey = await generateKeyPair("RS256");
   config = { clientId: "com.lagrange.mates", teamId: "TEAM", keyId: "KEY", privateKey: await exportPKCS8(developerKey.privateKey), encryptionSecret: "test-secret-at-least-thirty-two-bytes" };
 });
@@ -120,8 +121,7 @@ describe("Apple identity verification", () => {
     fetcher.mockResolvedValueOnce(Response.json({ id_token: identityToken, refresh_token: "refresh" }));
     await service.authenticate({ ...challenge, identityToken, authorizationCode: "code" });
     const params = fetcher.mock.calls[0]![1]!.body as URLSearchParams;
-    const { importPKCS8 } = await import("jose");
-    const { payload, protectedHeader } = await jwtVerify(params.get("client_secret")!, await importPKCS8(config.privateKey, "ES256"));
+    const { payload, protectedHeader } = await jwtVerify(params.get("client_secret")!, developerKey.publicKey);
     expect(payload).toMatchObject({ iss: "TEAM", sub: config.clientId, aud: "https://appleid.apple.com" });
     expect(protectedHeader).toMatchObject({ alg: "ES256", kid: "KEY" });
   });

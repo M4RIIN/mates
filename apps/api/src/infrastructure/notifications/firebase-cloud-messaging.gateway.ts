@@ -1,4 +1,5 @@
-import admin from "firebase-admin";
+import { applicationDefault, cert, getApps, initializeApp, type ServiceAccount } from "firebase-admin/app";
+import { getMessaging } from "firebase-admin/messaging";
 import type {
   InvitationAdvanceRequestNotification,
   FriendRequestCreatedNotification,
@@ -12,7 +13,7 @@ import { formatFrenchTime } from "../../domain/shared/date.js";
 export class FirebaseCloudMessagingGateway implements NotificationGateway {
   async sendInvitationAdvanceRequest(tokens: PushTokenRecord[], notification: InvitationAdvanceRequestNotification): Promise<void> {
     if (tokens.length === 0) return;
-    await admin.messaging().sendEachForMulticast({
+    await getMessaging().sendEachForMulticast({
       tokens: tokens.map(token => token.token),
       notification: { title: `${notification.participantPseudo} a une demande`, body: `Retard de ${notification.delayMinutes} min · ${notification.message}` },
       data: { type: "invitation.advance_requested", invitationId: notification.invitationId }
@@ -20,20 +21,20 @@ export class FirebaseCloudMessagingGateway implements NotificationGateway {
   }
 
   constructor(serviceAccountJson: string | undefined) {
-    if (admin.apps.length > 0) {
+    if (getApps().length > 0) {
       return;
     }
 
     if (serviceAccountJson !== undefined && serviceAccountJson.trim().length > 0) {
-      const serviceAccount = JSON.parse(serviceAccountJson) as admin.ServiceAccount;
-      admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount)
+      const serviceAccount = JSON.parse(serviceAccountJson) as ServiceAccount;
+      initializeApp({
+        credential: cert(serviceAccount)
       });
       return;
     }
 
-    admin.initializeApp({
-      credential: admin.credential.applicationDefault()
+    initializeApp({
+      credential: applicationDefault()
     });
   }
 
@@ -44,7 +45,7 @@ export class FirebaseCloudMessagingGateway implements NotificationGateway {
 
     const scheduledTime = formatFrenchTime(notification.scheduledAt);
 
-    await admin.messaging().sendEachForMulticast({
+    await getMessaging().sendEachForMulticast({
       tokens: tokens.map((token) => token.token),
       notification: {
         title: `${notification.creatorPseudo} t'invite`,
@@ -65,7 +66,7 @@ export class FirebaseCloudMessagingGateway implements NotificationGateway {
 
     const scheduledTime = formatFrenchTime(notification.scheduledAt);
 
-    await admin.messaging().sendEachForMulticast({
+    await getMessaging().sendEachForMulticast({
       tokens: tokens.map((token) => token.token),
       notification: {
         title: `${notification.creatorPseudo} a annulé l'invitation`,
@@ -84,7 +85,7 @@ export class FirebaseCloudMessagingGateway implements NotificationGateway {
       return;
     }
 
-    await admin.messaging().sendEachForMulticast({
+    await getMessaging().sendEachForMulticast({
       tokens: tokens.map((token) => token.token),
       notification: {
         title: `${notification.requesterPseudo} veut t'ajouter`,

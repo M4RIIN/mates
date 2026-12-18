@@ -21,8 +21,8 @@ vi.mock("../../mobile/node_modules/@react-native-async-storage/async-storage", (
   setItem: async (key: string, value: string) => { mocks.storage.set(key, value); },
   removeItem: async (key: string) => { mocks.storage.delete(key); }
 } }));
-vi.mock("../../mobile/node_modules/@expo/ui/src/swift-ui/index.tsx", () => ({ ProgressView: vi.fn(), Spacer: vi.fn(), Text: vi.fn(), VStack: vi.fn(), HStack: vi.fn() }));
-vi.mock("../../mobile/node_modules/@expo/ui/src/swift-ui/modifiers/index.ts", () => ({ background: vi.fn(), cornerRadius: vi.fn(), font: vi.fn(), foregroundStyle: vi.fn(), frame: vi.fn(), padding: vi.fn() }));
+vi.mock("../../mobile/node_modules/@expo/ui/build/swift-ui/index.js", () => ({ ProgressView: vi.fn(), Spacer: vi.fn(), Text: vi.fn(), VStack: vi.fn(), HStack: vi.fn() }));
+vi.mock("../../mobile/node_modules/@expo/ui/build/swift-ui/modifiers/index.js", () => ({ background: vi.fn(), cornerRadius: vi.fn(), font: vi.fn(), foregroundStyle: vi.fn(), frame: vi.fn(), padding: vi.fn() }));
 vi.mock("../../mobile/node_modules/expo-widgets", () => ({ createLiveActivity: () => ({
   getInstances: () => mocks.instances,
   start: (...args: unknown[]) => {
