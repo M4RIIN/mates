@@ -85,6 +85,13 @@
       "when": 1792156141642,
       "tag": "0011_establishment_statistics",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797882480165,
+      "tag": "0012_venue_events",
+      "breakpoints": true
     }
   ]
 }

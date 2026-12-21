@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { invitationVenueReservationSchema } from "./venue-events.js";
 export * from "./invitation-lifecycle.js";
 export * from "./place-results.js";
+export * from "./venue-events.js";
 
 export const publicTagSchema = z
   .string()
@@ -207,11 +209,16 @@ export const createInvitationRequestSchema = placeInputSchema
     scheduledAt: isoDateTimeSchema,
     friendGroupId: z.string().uuid().optional(),
     friendUserIds: z.array(z.string().uuid()).min(1).max(100).optional(),
-    shareOnly: z.boolean().optional()
+    shareOnly: z.boolean().optional(),
+    venueEventId: z.string().uuid().optional(),
+    venuePlaces: z.number().int().min(1).max(100).optional()
   })
   .refine((value) => !(value.friendGroupId !== undefined && value.friendUserIds !== undefined), {
     message: "friendGroupId and friendUserIds are mutually exclusive",
     path: ["friendUserIds"]
+  })
+  .refine((value) => (value.venueEventId === undefined) === (value.venuePlaces === undefined), {
+    message: "venueEventId et venuePlaces vont ensemble", path: ["venuePlaces"]
   })
   .refine((value) => !value.shareOnly || (value.friendGroupId === undefined && value.friendUserIds === undefined), {
     message: "Une sortie par lien ne peut pas être envoyée à des amis en même temps.", path: ["shareOnly"]
@@ -283,7 +290,8 @@ export const invitationDetailsSchema = z.object({
   createdAt: isoDateTimeSchema,
   canceledAt: isoDateTimeSchema.nullable(),
   recipients: z.array(invitationRecipientSchema),
-  guestResponses: z.array(guestResponseSchema).optional()
+  guestResponses: z.array(guestResponseSchema).optional(),
+  venueReservation: invitationVenueReservationSchema.nullable().optional()
 });
 export type InvitationDetailsDto = z.infer<typeof invitationDetailsSchema>;
 

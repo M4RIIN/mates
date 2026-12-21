@@ -17,6 +17,9 @@ export class CreateInvitationUseCase {
     return this.invitations.create({
       ...(input.establishmentId !== undefined ? { establishmentId: input.establishmentId } : {}),
       ...(input.placeReference !== undefined ? { placeReference: input.placeReference } : {}),
+      ...(input.venueEventId !== undefined && input.venuePlaces !== undefined
+        ? { venueReservation: { venueEventId: input.venueEventId, places: input.venuePlaces } }
+        : {}),
       creatorId: input.creatorId,
       friendGroupId: input.friendGroupId ?? null,
       placeName: input.placeName,

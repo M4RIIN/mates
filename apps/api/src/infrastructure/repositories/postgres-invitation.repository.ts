@@ -1,3 +1,5 @@
+import { assertSeatForAcceptance } from "./venue-seating.js";
+import { changeReservationPlaces, insertReservation, lockBookableEvent } from "./venue-reservation.js";
 import { resolveEstablishment } from "./postgres-establishment.repository.js";
 import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { invitationCoordinationDurationMs, isInvitationOpen } from "@mates/shared";
@@ -13,11 +15,12 @@ import type {
   InvitationRecord,
   InvitationRepository,
   ReceivedInvitationRecord,
-  UpdateInvitationResponseInput
+  UpdateInvitationResponseInput,
+  VenueReservationRecord
 } from "../../application/ports/invitation-repository.js";
 import type { PublicUserRecord } from "../../application/ports/user-repository.js";
 import type { AppDb } from "../db/client.js";
-import { invitationGuestResponses, friendGroups, invitationAuditEvents, invitationRecipients, invitations, users } from "../db/schema.js";
+import { venueEventReservations, venueEvents, invitationGuestResponses, friendGroups, invitationAuditEvents, invitationRecipients, invitations, users } from "../db/schema.js";
 
 function toInvitationRecord(row: typeof invitations.$inferSelect): InvitationRecord {
   return {
@@ -82,17 +85,21 @@ export class PostgresInvitationRepository implements InvitationRepository {
 
   async create(input: CreateInvitationRecordInput): Promise<InvitationRecord> {
     return this.db.transaction(async (transaction) => {
-      const establishmentId = await resolveEstablishment(transaction, input);
+      const venue = input.venueReservation === undefined
+        ? null
+        : await lockBookableEvent(transaction, input.venueReservation.venueEventId, input.scheduledAt, input.venueReservation.places, new Date());
+      const establishmentId = venue?.venue.id ?? await resolveEstablishment(transaction, input);
       const [created] = await transaction
         .insert(invitations)
         .values({
           establishmentId,
+          venueEventId: venue?.event.id ?? null,
           creatorId: input.creatorId,
           friendGroupId: input.friendGroupId,
-          placeName: input.placeName,
-          placeAddress: input.placeAddress,
-          latitude: input.latitude,
-          longitude: input.longitude,
+          placeName: venue?.venue.name ?? input.placeName,
+          placeAddress: venue === null ? input.placeAddress : venue.venue.address,
+          latitude: venue === null ? input.latitude : venue.venue.latitude,
+          longitude: venue === null ? input.longitude : venue.venue.longitude,
           scheduledAt: input.scheduledAt,
           canceledAt: null
         })
@@ -100,6 +107,10 @@ export class PostgresInvitationRepository implements InvitationRepository {
 
       if (created === undefined) {
         throw new Error("Invitation creation failed");
+      }
+
+      if (venue !== null && input.venueReservation !== undefined) {
+        await insertReservation(transaction, venue.event.id, created.id, input.venueReservation.places);
       }
 
       return toInvitationRecord(created);
@@ -175,6 +186,9 @@ export class PostgresInvitationRepository implements InvitationRepository {
       if (!found) throw AppErrors.notFound("Invitation response not found");
       if (found.invitation.canceledAt !== null) throw AppErrors.invitationCancelled();
       if (!isInvitationOpen(found.invitation)) throw AppErrors.conflict("Cette sortie est terminée et ne reçoit plus de réponses.");
+      if (input.responseStatus === "yes" && found.recipient.responseStatus !== "yes") {
+        await assertSeatForAcceptance(transaction, found.invitation.id, { recipientId: found.recipient.id });
+      }
       const advanceRequest = input.responseStatus === "yes" && (input.delayMinutes ?? 0) > 0
         ? input.advanceRequest === undefined ? found.recipient.advanceRequest : input.advanceRequest
         : null;
@@ -211,6 +225,27 @@ export class PostgresInvitationRepository implements InvitationRepository {
     }
 
     return toInvitationRecord(updated);
+  }
+
+  async changeVenuePlaces(invitationId: string, places: number, now: Date): Promise<void> {
+    await this.db.transaction((transaction) => changeReservationPlaces(transaction, invitationId, places, now));
+  }
+
+  private async findVenueReservation(invitationId: string): Promise<VenueReservationRecord | null> {
+    const [row] = await this.db
+      .select({ event: venueEvents, places: venueEventReservations.places })
+      .from(venueEventReservations)
+      .innerJoin(venueEvents, eq(venueEventReservations.venueEventId, venueEvents.id))
+      .where(eq(venueEventReservations.invitationId, invitationId));
+    if (row === undefined) return null;
+    return {
+      venueEventId: row.event.id,
+      title: row.event.title,
+      windowStart: row.event.windowStart,
+      windowEnd: row.event.windowEnd,
+      reservationMode: row.event.reservationMode as "intent" | "hold",
+      places: row.places
+    };
   }
 
   async getDetails(invitationId: string): Promise<InvitationDetailsRecord | null> {
@@ -261,6 +296,7 @@ export class PostgresInvitationRepository implements InvitationRepository {
       creator: toPublicUserRecord(creatorRow),
       friendGroup: friendGroupRow === undefined ? null : toInvitationFriendGroupRecord(friendGroupRow),
       recipients,
+      reservation: await this.findVenueReservation(invitationId),
       guestResponses: (await this.db.select().from(invitationGuestResponses).where(eq(invitationGuestResponses.invitationId, invitationId))).map(row => ({ id: row.id, invitationId: row.invitationId, name: row.name, responseStatus: row.responseStatus as "yes" | "no", respondedAt: row.respondedAt }))
     };
   }

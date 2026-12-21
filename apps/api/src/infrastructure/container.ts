@@ -55,6 +55,13 @@ import type { SendInvitationToFriendsUseCase } from "../application/use-cases/se
 import { SendInvitationToFriendsUseCase as SendInvitationToFriends } from "../application/use-cases/send-invitation-to-friends.use-case.js";
 import type { TrackInvitationAuditEventUseCase } from "../application/use-cases/track-invitation-audit-event.use-case.js";
 import { TrackInvitationAuditEventUseCase as TrackInvitationAuditEvent } from "../application/use-cases/track-invitation-audit-event.use-case.js";
+import { ManageVenueEventsUseCase } from "../application/use-cases/manage-venue-events.use-case.js";
+import { RecordSubscriptionUseCase } from "../application/use-cases/record-subscription.use-case.js";
+import { UpdateVenueReservationUseCase } from "../application/use-cases/update-venue-reservation.use-case.js";
+import { VenueEventCatalogUseCase } from "../application/use-cases/venue-event-catalog.use-case.js";
+import { VenueSessionUseCase } from "../application/use-cases/venue-session.use-case.js";
+import { PostgresVenueAccountRepository } from "./repositories/postgres-venue-account.repository.js";
+import { PostgresVenueEventCatalogRepository, PostgresVenueEventManagementRepository } from "./repositories/postgres-venue-event.repository.js";
 import type { PlaceSearchPort } from "../application/ports/place-search-port.js";
 import type { TokenService } from "../application/ports/token-service.js";
 import type { GoogleIdentityVerifier } from "../application/ports/google-identity-verifier.js";
@@ -107,6 +114,11 @@ export type AppUseCases = {
   listCreatedInvitations: ListCreatedInvitationsUseCase;
   registerPushToken: RegisterPushTokenUseCase;
   searchPlaces: SearchPlacesUseCase;
+  venueEventCatalog: VenueEventCatalogUseCase;
+  updateVenueReservation: UpdateVenueReservationUseCase;
+  venueSession: VenueSessionUseCase;
+  manageVenueEvents: ManageVenueEventsUseCase;
+  recordSubscription: RecordSubscriptionUseCase;
 };
 
 export type AuthConfig = {
@@ -118,6 +130,8 @@ export type AuthConfig = {
 export type AppContainer = {
   auth: AuthConfig;
   tokenService: TokenService;
+  venueTokenService: TokenService;
+  billingWebhookSecret: string | undefined;
   realtime: InMemoryRealtimeGateway;
   useCases: AppUseCases;
 };
@@ -207,6 +221,11 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
     requireEnv(env, "JWT_SECRET"),
     Number.parseInt(env.JWT_EXPIRES_IN_DAYS ?? "30", 10)
   );
+  const venueTokenService = new JoseTokenService(
+    `${requireEnv(env, "JWT_SECRET")}:venue-console`,
+    Number.parseInt(env.JWT_EXPIRES_IN_DAYS ?? "30", 10)
+  );
+  const venueAccounts = new PostgresVenueAccountRepository(db);
   const googleIdentity: GoogleIdentityVerifier = auth.googleAuthEnabled
     ? new GoogleIdentityTokenVerifier(requireGoogleClientIds(env))
     : {
@@ -230,6 +249,8 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
         ? new FirebaseCloudMessagingGateway(env.FIREBASE_SERVICE_ACCOUNT_JSON)
         : new ConsoleNotificationGateway();
   const realtime = new InMemoryRealtimeGateway();
+  const cancelInvitation = new CancelInvitation(invitations, pushTokens, notifications, realtime);
+  const venueEvents = new PostgresVenueEventManagementRepository(db);
 
   return {
     auth,
@@ -241,6 +262,8 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
         return payload;
       }
     },
+    venueTokenService,
+    billingWebhookSecret: optionalEnv(env, "BILLING_WEBHOOK_SECRET"),
     realtime,
     useCases: {
       invitationSharing: new InvitationSharingUseCase(invitations, new PostgresInvitationSharingRepository(db), realtime),
@@ -271,7 +294,7 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
         notifications,
         realtime
       ),
-      cancelInvitation: new CancelInvitation(invitations, pushTokens, notifications, realtime),
+      cancelInvitation,
       respondToInvitation: new RespondToInvitation(invitations, realtime, { pushTokens, notifications }),
       trackInvitationAuditEvent: new TrackInvitationAuditEvent(invitations),
       getInvitationDetails: new GetInvitationDetails(invitations),
@@ -279,7 +302,12 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
       listReceivedInvitations: new ListReceivedInvitations(invitations),
       listCreatedInvitations: new ListCreatedInvitations(invitations),
       registerPushToken: new RegisterPushToken(pushTokens),
-      searchPlaces: new SearchPlaces(placeSearch, new PostgresEstablishmentRepository(db))
+      searchPlaces: new SearchPlaces(placeSearch, new PostgresEstablishmentRepository(db)),
+      venueEventCatalog: new VenueEventCatalogUseCase(new PostgresVenueEventCatalogRepository(db)),
+      updateVenueReservation: new UpdateVenueReservationUseCase(invitations),
+      venueSession: new VenueSessionUseCase(venueAccounts, passwordHasher, venueTokenService),
+      manageVenueEvents: new ManageVenueEventsUseCase(venueAccounts, venueEvents, cancelInvitation),
+      recordSubscription: new RecordSubscriptionUseCase(venueAccounts)
     }
   };
 }

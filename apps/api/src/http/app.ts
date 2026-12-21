@@ -12,6 +12,8 @@ import { registerMeRoutes } from "./routes/me-routes.js";
 import { registerPlaceRoutes } from "./routes/place-routes.js";
 import { registerUserRoutes } from "./routes/user-routes.js";
 import { registerProfilePageRoutes } from "./routes/profile-page-routes.js";
+import { registerVenueConsoleRoutes } from "./routes/venue-console-routes.js";
+import { registerVenueEventRoutes } from "./routes/venue-event-routes.js";
 import { registerWebAppRoutes } from "./routes/web-app-routes.js";
 import type { AppBindings } from "./types.js";
 
@@ -61,6 +63,8 @@ export function createHttpApp(container: AppContainer): Hono<AppBindings> {
   registerFriendRoutes(app, container);
   registerPlaceRoutes(app, container);
   registerInvitationRoutes(app, container);
+  registerVenueEventRoutes(app, container);
+  registerVenueConsoleRoutes(app, container);
 
   app.notFound((context) => {
     logger.warn("http.not_found", getHttpLogContext(context, 404));

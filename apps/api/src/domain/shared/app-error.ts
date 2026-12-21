@@ -11,6 +11,10 @@ export type AppErrorCode =
   | "INVITATION_ALREADY_ACTIVE"
   | "INVITATION_CANCELLED"
   | "INVALID_INVITATION_RESPONSE"
+  | "SERVICE_UNAVAILABLE"
+  | "VENUE_EVENT_UNAVAILABLE"
+  | "VENUE_EVENT_FULL"
+  | "VENUE_EVENT_OUT_OF_WINDOW"
   | "PUBLIC_TAG_GENERATION_FAILED";
 
 export class AppError extends Error {
@@ -42,6 +46,12 @@ export const AppErrors = {
     new AppError("INVITATION_ALREADY_ACTIVE", "You already have an active invitation", 409, { invitationId }),
   invitationCancelled: () => new AppError("INVITATION_CANCELLED", "Invitation has been cancelled", 409),
   invalidInvitationResponse: (message: string) => new AppError("INVALID_INVITATION_RESPONSE", message, 400),
+  serviceUnavailable: () => new AppError("SERVICE_UNAVAILABLE", "Service indisponible", 503),
+  venueEventUnavailable: () => new AppError("VENUE_EVENT_UNAVAILABLE", "Cet événement n’est plus disponible.", 409),
+  venueEventFull: (placesLeft: number) =>
+    new AppError("VENUE_EVENT_FULL", "Il ne reste pas assez de places pour ton groupe.", 409, { placesLeft }),
+  venueEventOutOfWindow: () =>
+    new AppError("VENUE_EVENT_OUT_OF_WINDOW", "L’heure choisie est hors de la plage de l’événement.", 400),
   publicTagGenerationFailed: () =>
     new AppError("PUBLIC_TAG_GENERATION_FAILED", "Could not generate a unique public tag", 500)
 } as const;

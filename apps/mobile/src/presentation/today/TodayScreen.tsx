@@ -16,6 +16,7 @@ import { useCreatedInvitations, useReceivedInvitations } from "@/presentation/ho
 import { buildPlans, openPlans, pastPlans, pickFocus, type Plan } from "@/presentation/plan/planModel";
 import { formatTime } from "@/shared/date-format";
 import { spacing } from "@/shared/theme";
+import { HomeTabs } from "@/presentation/venues/HomeTabs";
 import { FocusPlan } from "./FocusPlan";
 import { PlanRow } from "./PlanRow";
 
@@ -76,6 +77,7 @@ export function TodayScreen() {
 
   return (
     <Screen label="Mates" actions={actions} footer={dock} refreshing={received.isRefetching || created.isRefetching} onRefresh={refresh}>
+      <HomeTabs active="today" />
       <Gutter label={todayLabel(now)}>
         <Txt variant="headline" accessibilityRole="header">{loading ? "…" : headlineFor(focus)}</Txt>
       </Gutter>

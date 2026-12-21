@@ -34,7 +34,11 @@ import {
   type RegisterPushTokenRequest,
   type RespondToInvitationRequest,
   type TrackInvitationAuditEventRequest,
-  type UpdateFriendGroupMembersRequest
+  type UpdateFriendGroupMembersRequest,
+  type VenueEventDto,
+  type VenueEventListDto,
+  venueEventListSchema,
+  venueEventSchema
 } from "@mates/shared";
 import { z } from "zod";
 
@@ -207,6 +211,31 @@ export class ApiClient {
 
   cancelInvitation(id: string): Promise<InvitationDetailsDto> {
     return this.request("POST", `/invitations/${id}/cancel`, invitationDetailsSchema);
+  }
+
+  listVenueEvents(position: { latitude: number; longitude: number } | null, offset: number): Promise<VenueEventListDto> {
+    const params = new URLSearchParams({ offset: String(offset) });
+    if (position !== null) {
+      params.set("latitude", String(position.latitude));
+      params.set("longitude", String(position.longitude));
+    }
+    return this.request("GET", `/venue-events?${params}`, venueEventListSchema);
+  }
+
+  getVenueEvent(id: string): Promise<VenueEventDto> {
+    return this.request("GET", `/venue-events/${id}`, venueEventSchema);
+  }
+
+  trackVenueEventImpressions(eventIds: string[]): Promise<void> {
+    return this.request("POST", "/venue-events/impressions", z.unknown(), { eventIds }).then(() => undefined);
+  }
+
+  trackVenueEventOpen(id: string): Promise<void> {
+    return this.request("POST", `/venue-events/${id}/open`, z.unknown()).then(() => undefined);
+  }
+
+  updateVenuePlaces(invitationId: string, places: number): Promise<void> {
+    return this.request("POST", `/invitations/${invitationId}/venue-places`, z.unknown(), { places }).then(() => undefined);
   }
 
   trackInvitationAuditEvent(id: string, action: InvitationAuditAction): Promise<void> {

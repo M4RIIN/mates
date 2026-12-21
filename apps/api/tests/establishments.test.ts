@@ -54,7 +54,7 @@ describe("establishment contracts and result merging", () => {
 });
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)("establishments and statistics on PostgreSQL", () => {
-  const databaseName = `mates_places_test_${randomUUID().replaceAll("-", "")}`;
+  const databaseName = `${process.env.TEST_DB_PREFIX ?? ""}mates_places_test_${randomUUID().replaceAll("-", "")}`;
   const owner = randomUUID(), camille = randomUUID();
   let admin: ReturnType<typeof postgres>, sql: ReturnType<typeof postgres>;
   let invitations: PostgresInvitationRepository, catalog: PostgresEstablishmentRepository, sharing: InvitationSharingUseCase;
@@ -71,7 +71,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("establishments and statistics o
     try {
       await cp(migrationsFolder, fixture, { recursive: true });
       const journal = JSON.parse(await readFile(join(fixture, "meta/_journal.json"), "utf8"));
-      await writeFile(join(fixture, "meta/_journal.json"), JSON.stringify({ ...journal, entries: journal.entries.slice(0, -1) }));
+      await writeFile(join(fixture, "meta/_journal.json"), JSON.stringify({ ...journal, entries: journal.entries.filter((entry: { tag: string }) => entry.tag < "0011") }));
       await migrate(drizzle(sql), { migrationsFolder: fixture });
       await sql`INSERT INTO users (id, pseudo, public_tag) VALUES (${owner}, 'Alex', 'Alex#1234'), (${camille}, 'Camille', 'Camille#1234')`;
       for (const [id, name, address, lat] of [

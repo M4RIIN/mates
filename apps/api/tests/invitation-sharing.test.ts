@@ -27,7 +27,7 @@ it("requires an explicit share-only choice and validates guest privacy controls"
 describe.skipIf(!process.env.TEST_DATABASE_URL)("invitation sharing on PostgreSQL", () => {
   let admin: ReturnType<typeof postgres>;
   let sql: ReturnType<typeof postgres>;
-  const databaseName = `mates_share_test_${randomUUID().replaceAll("-", "")}`;
+  const databaseName = `${process.env.TEST_DB_PREFIX ?? ""}mates_share_test_${randomUUID().replaceAll("-", "")}`;
   let invitations: PostgresInvitationRepository;
   let repository: PostgresInvitationSharingRepository;
   let sharing: InvitationSharingUseCase;

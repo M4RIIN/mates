@@ -33,6 +33,8 @@ export default function RootLayout() {
         </Stack.Protected>
         <Stack.Protected guard={isAuthenticated}>
           <Stack.Screen name="today" options={{ animation: "none" }} />
+          <Stack.Screen name="venues" options={{ animation: "none" }} />
+          <Stack.Screen name="venue/[id]" />
           <Stack.Screen name="plan/[id]" />
           <Stack.Screen name="propose" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
           <Stack.Screen name="people" />
