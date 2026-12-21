@@ -19,7 +19,7 @@ describe.skipIf(testDatabaseUrl === undefined)("startup migrations on PostgreSQL
 
   beforeEach(async () => {
     admin = postgres(testDatabaseUrl!, { max: 1 });
-    databaseName = `mates_migration_test_${randomUUID().replaceAll("-", "")}`;
+    databaseName = `${process.env.TEST_DB_PREFIX ?? ""}mates_migration_test_${randomUUID().replaceAll("-", "")}`;
     await admin`CREATE DATABASE ${admin(databaseName)}`;
     const url = new URL(testDatabaseUrl!);
     url.pathname = `/${databaseName}`;

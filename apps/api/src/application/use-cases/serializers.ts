@@ -3,13 +3,15 @@ import type {
   AuthResponse,
   CurrentUserDto,
   InvitationDetailsDto,
+  InvitationVenueReservationDto,
   InvitationRecipientDto,
   ReceivedInvitationDto
 } from "@mates/shared";
 import type {
   InvitationDetailsRecord,
   InvitationParticipantRecord,
-  ReceivedInvitationRecord
+  ReceivedInvitationRecord,
+  VenueReservationRecord
 } from "../ports/invitation-repository.js";
 import type { UserRecord } from "../ports/user-repository.js";
 
@@ -41,6 +43,18 @@ function toInvitationRecipientDto(recipient: InvitationParticipantRecord, includ
   };
 }
 
+function toVenueReservationDto(reservation: VenueReservationRecord | null | undefined): InvitationVenueReservationDto | null {
+  if (reservation === null || reservation === undefined) return null;
+  return {
+    venueEventId: reservation.venueEventId,
+    title: reservation.title,
+    windowStart: reservation.windowStart.toISOString(),
+    windowEnd: reservation.windowEnd.toISOString(),
+    reservationMode: reservation.reservationMode,
+    places: reservation.places
+  };
+}
+
 export function toInvitationDetailsDto(invitation: InvitationDetailsRecord, viewerId = invitation.creator.id): InvitationDetailsDto {
   return {
     id: invitation.id,
@@ -54,6 +68,7 @@ export function toInvitationDetailsDto(invitation: InvitationDetailsRecord, view
     createdAt: invitation.createdAt.toISOString(),
     canceledAt: invitation.canceledAt?.toISOString() ?? null,
     guestResponses: (invitation.guestResponses ?? []).map(toGuestResponseDto),
+    venueReservation: toVenueReservationDto(invitation.reservation),
     recipients: invitation.recipients.map(recipient => toInvitationRecipientDto(recipient, viewerId === invitation.creator.id || viewerId === recipient.user.id))
   };
 }

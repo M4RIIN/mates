@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "venue:admin": "tsx src/cli/venue-admin.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",

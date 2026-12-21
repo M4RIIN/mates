@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { isInvitationOpen } from "@mates/shared";
 import type { AppDb } from "../db/client.js";
 import { invitations, invitationShareLinks as links, invitationGuestResponses as guests } from "../db/schema.js";
+import { assertSeatForAcceptance } from "./venue-seating.js";
 import { AppErrors } from "../../domain/shared/app-error.js";
 import type { GuestResponseInput, GuestResponseRecord, InvitationSharingRepository } from "../../application/ports/invitation-sharing-repository.js";
 
@@ -32,6 +33,7 @@ export class PostgresInvitationSharingRepository implements InvitationSharingRep
         .innerJoin(invitations, eq(links.invitationId, invitations.id)).where(eq(links.token, input.token)).for("update");
       if (!found || found.link.revokedAt) throw AppErrors.notFound("Ce lien n’est plus disponible.");
       if (!isInvitationOpen(found.invitation, new Date())) throw AppErrors.conflict("Cette sortie est annulée ou terminée.");
+      if (input.status === "yes") await assertSeatForAcceptance(transaction, found.invitation.id, { guestKeyHash: input.guestKeyHash });
       const [row] = await transaction.insert(guests).values({ invitationId: found.invitation.id, guestKeyHash: input.guestKeyHash, analyticsBrowserIdHash: input.analyticsBrowserIdHash ?? null, name: input.name, responseStatus: input.status, respondedAt: input.now })
         .onConflictDoUpdate({ target: [guests.invitationId, guests.guestKeyHash], set: { ...(input.analyticsBrowserIdHash !== undefined ? { analyticsBrowserIdHash: input.analyticsBrowserIdHash } : {}), name: input.name, responseStatus: input.status, respondedAt: input.now } }).returning();
       if (!row) throw new Error("Guest response failed");

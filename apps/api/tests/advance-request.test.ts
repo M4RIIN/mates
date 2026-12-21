@@ -40,7 +40,7 @@ describe("advance request contract and notification destination", () => {
 });
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)("advance requests on PostgreSQL", () => {
-  const databaseName = `mates_advance_test_${randomUUID().replaceAll("-", "")}`;
+  const databaseName = `${process.env.TEST_DB_PREFIX ?? ""}mates_advance_test_${randomUUID().replaceAll("-", "")}`;
   const owner = randomUUID(), guest = randomUUID(), other = randomUUID();
   let admin: ReturnType<typeof postgres>, sql: ReturnType<typeof postgres>;
   let repository: PostgresInvitationRepository;

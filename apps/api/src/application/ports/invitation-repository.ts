@@ -9,7 +9,19 @@ export type InvitationFriendGroupRecord = {
   name: string;
 };
 
+export type VenueReservationRequest = { venueEventId: string; places: number };
+
+export type VenueReservationRecord = {
+  venueEventId: string;
+  title: string;
+  windowStart: Date;
+  windowEnd: Date;
+  reservationMode: "intent" | "hold";
+  places: number;
+};
+
 export type CreateInvitationRecordInput = {
+  venueReservation?: VenueReservationRequest;
   establishmentId?: string;
   placeReference?: PlaceReference;
   creatorId: string;
@@ -60,6 +72,7 @@ export type InvitationParticipantRecord = {
 };
 
 export type InvitationDetailsRecord = InvitationRecord & {
+  reservation?: VenueReservationRecord | null;
   creator: PublicUserRecord;
   friendGroup: InvitationFriendGroupRecord | null;
   recipients: InvitationParticipantRecord[];
@@ -97,6 +110,7 @@ export interface InvitationRepository {
   findRecipient(invitationId: string, userId: string): Promise<InvitationRecipientRecord | null>;
   updateRecipientResponse(input: UpdateInvitationResponseInput): Promise<InvitationRecipientRecord & { advanceRequestChanged: boolean }>;
   cancel(invitationId: string, canceledAt: Date): Promise<InvitationRecord>;
+  changeVenuePlaces(invitationId: string, places: number, now: Date): Promise<void>;
   getDetails(invitationId: string): Promise<InvitationDetailsRecord | null>;
   findActiveByCreator(userId: string, now: Date): Promise<InvitationDetailsRecord | null>;
   listCreatedByUser(userId: string): Promise<InvitationDetailsRecord[]>;
