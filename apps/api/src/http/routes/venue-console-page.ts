@@ -4,7 +4,8 @@ const styles = `
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:880px;margin:0 auto;padding:24px 20px 80px}
 h1{font-size:34px;line-height:1.05;letter-spacing:-.04em;margin:8px 0 4px;font-weight:800}
-h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:20px;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+h3{font-size:18px;margin:0;font-weight:700}
 .label{font:600 12px/16px ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:24px}
 .panel{background:var(--raised);border:2px solid var(--ink);padding:20px;margin-bottom:24px}

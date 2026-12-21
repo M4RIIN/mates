@@ -1,112 +1,86 @@
 # Établissements partenaires : abonnement, événements et réservation de places
 
-Conception, non implémentée. Aucune migration n’est créée : le SQL ci-dessous est un schéma cible à valider avant d’ajouter une migration Drizzle.
+## Ce qui est livré
 
-## Décisions retenues
-
-- Un onglet dédié liste les événements des établissements abonnés, triés par distance puis par date.
-- Un événement est créé par l’établissement avec une plage horaire. Depuis cet onglet, un rendez-vous ne peut être choisi que dans cette plage ; le serveur revérifie.
-- Chaque événement choisit son mode : `intent` (le groupe signale sa venue, aucune place bloquée) ou `hold` (places bloquées dans une capacité).
+- Un onglet **Établissements** dans l’application, à côté de **Mes sorties** : les événements du jour des établissements abonnés, triés par distance puis par heure de début.
+- Une fiche événement qui permet de proposer un rendez-vous avec ses amis ou par lien, dans la plage horaire de l’établissement.
+- Deux modes de réservation, choisis par l’établissement pour chaque événement :
+  - `intent` : le groupe annonce sa venue, aucune place n’est bloquée ;
+  - `hold` : les places du groupe sont bloquées dans la capacité de l’événement.
+- Une console web pour les établissements (`/pro`) : connexion, création et publication d’événements, statistiques, annulation.
+- Un abonnement par établissement, mis à jour par un webhook signé ou par un script d’administration.
 - Aucun acompte, aucun paiement des utilisateurs finaux.
-- Les invités web comptent dans les places déjà bloquées par le groupe ; ils n’en consomment jamais de nouvelles.
-- Les invitations hors de cet onglet restent inchangées.
 
-## Hypothèses prudentes à confirmer
+## Règles métier
 
-| Sujet | Hypothèse retenue |
+| Sujet | Règle appliquée |
 | --- | --- |
-| Modification de la plage après réservations | Autorisée seulement en l’élargissant ; sinon annuler l’événement |
-| Événement annulé par le lieu | Invitations liées annulées automatiquement, notification aux organisateurs et invités |
-| Mode `intent` | Le lieu voit le nombre de groupes et de personnes annoncées, sans identité |
-| Taille maximale d’un groupe | `max_party_size` par événement, 10 par défaut |
-| Libération des places | Places gardées jusqu’à l’événement ; libérées si l’invitation est annulée ou si l’organisateur réduit le nombre ; pas de libération automatique sur un « non » dans la première version |
-| Publication | Abonnement actif requis pour publier et apparaître dans l’onglet |
-| Première phase | Création des événements par script d’administration pour les lieux pilotes, sans outil pour le lieu |
+| Jour de l’événement | Un rendez-vous Mates se fixe toujours le jour même. L’onglet liste donc les événements dont la plage recoupe le reste de la journée du serveur |
+| Heure | Le sélecteur est borné à la plage ; le serveur refuse toute heure hors plage (`VENUE_EVENT_OUT_OF_WINDOW`) |
+| Lieu | Le nom, l’adresse et les coordonnées viennent de la fiche de l’établissement, pas du client |
+| Groupe | Au plus `max_party_size` personnes (10 par défaut), organisateur compris |
+| Places `hold` | Le total des places des sorties non annulées ne dépasse jamais la capacité, même avec des réservations simultanées (verrou sur la ligne de l’événement) |
+| Réponses `hold` | Un « oui » est refusé quand `1 + oui des amis + oui des invités web` atteint les places réservées ; un invité web ne prend donc jamais de place en plus |
+| Modifier ses places | L’organisateur peut en demander plus (si la capacité le permet) ou moins (sans descendre sous les « oui » déjà donnés) |
+| Annulation d’une sortie | Ses places sont libérées |
+| Plage modifiée | Après une première réservation, elle ne peut qu’être élargie |
+| Capacité modifiée | Elle ne peut pas descendre sous les places déjà réservées (mode `hold`) |
+| Événement annulé | Les sorties liées sont annulées, leurs organisateurs et invités reçoivent la notification habituelle |
+| Dépublier | Impossible dès qu’un groupe a réservé : il faut annuler |
+| Publication | Fiche vérifiée et abonnement actif obligatoires ; un abonnement qui expire retire l’événement de l’onglet et bloque les nouvelles réservations, sans toucher aux sorties existantes |
+| Statistiques | Groupes, personnes annoncées, vues de la liste et ouvertures de fiche, sans identité |
 
-## Modèle de données cible
+## Données
 
-```sql
-CREATE TABLE establishment_subscriptions (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  establishment_id uuid NOT NULL REFERENCES establishments(id) ON DELETE CASCADE,
-  status text NOT NULL,
-  current_period_end timestamptz NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT establishment_subscriptions_status CHECK (status IN ('active', 'past_due', 'canceled'))
-);
-CREATE UNIQUE INDEX establishment_subscriptions_active_idx
-  ON establishment_subscriptions (establishment_id) WHERE status = 'active';
+Migration `apps/api/migrations/0012_venue_events.sql` :
 
-CREATE TABLE venue_events (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  establishment_id uuid NOT NULL REFERENCES establishments(id) ON DELETE CASCADE,
-  title text NOT NULL,
-  description text,
-  window_start timestamptz NOT NULL,
-  window_end timestamptz NOT NULL,
-  reservation_mode text NOT NULL,
-  capacity integer,
-  max_party_size integer NOT NULL DEFAULT 10,
-  status text NOT NULL DEFAULT 'draft',
-  created_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT venue_events_window CHECK (window_end > window_start),
-  CONSTRAINT venue_events_mode CHECK (reservation_mode IN ('intent', 'hold')),
-  CONSTRAINT venue_events_status CHECK (status IN ('draft', 'published', 'canceled', 'closed')),
-  CONSTRAINT venue_events_capacity CHECK (
-    (reservation_mode = 'hold' AND capacity IS NOT NULL AND capacity > 0)
-    OR (reservation_mode = 'intent' AND (capacity IS NULL OR capacity > 0))
-  ),
-  CONSTRAINT venue_events_party CHECK (max_party_size > 0)
-);
-CREATE INDEX venue_events_listing_idx ON venue_events (status, window_end);
+- `venue_accounts` et `venue_account_establishments` (rattachement, `verified_at` rempli par l’équipe) ;
+- `establishment_subscriptions` (un abonnement par établissement : `active`, `past_due`, `canceled`, fin de période) ;
+- `venue_events`, `venue_event_reservations`, `venue_event_daily_stats` ;
+- `invitations.venue_event_id`.
 
-CREATE TABLE venue_event_reservations (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  venue_event_id uuid NOT NULL REFERENCES venue_events(id) ON DELETE CASCADE,
-  invitation_id uuid NOT NULL REFERENCES invitations(id) ON DELETE CASCADE,
-  places integer NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT venue_event_reservations_places CHECK (places > 0)
-);
-CREATE UNIQUE INDEX venue_event_reservations_invitation_idx ON venue_event_reservations (invitation_id);
-CREATE INDEX venue_event_reservations_event_idx ON venue_event_reservations (venue_event_id);
+La migration est additive et s’applique au démarrage de l’API. La valider sur une restauration de préproduction avant livraison.
 
-ALTER TABLE invitations ADD COLUMN venue_event_id uuid REFERENCES venue_events(id) ON DELETE SET NULL;
+## API
+
+Application mobile (authentification utilisateur habituelle) :
+
+- `GET /venue-events?latitude&longitude&limit&offset` : événements publiés, abonnés, du jour ; `nextOffset` pour paginer ;
+- `GET /venue-events/:id` ;
+- `POST /venue-events/impressions` (`{ eventIds }`) et `POST /venue-events/:id/open` ;
+- `POST /invitations` accepte `venueEventId` et `venuePlaces` (toujours ensemble) ;
+- `POST /invitations/:id/venue-places` (`{ places }`) : l’organisateur change ses places.
+
+Console établissement (jeton distinct, signé avec `JWT_SECRET` suffixé `:venue-console`, donc inutilisable comme jeton utilisateur) :
+
+- `GET /pro` : la page ;
+- `POST /venue/login`, `GET /venue/me` ;
+- `GET /venue/events`, `POST /venue/events`, `POST /venue/events/:id`.
+
+Abonnement :
+
+- `POST /billing/webhook` avec l’en-tête `x-mates-signature` = HMAC-SHA256 hexadécimal du corps brut, clé `BILLING_WEBHOOK_SECRET`. Sans cette variable, l’endpoint répond 503. Corps : `{ establishmentId, externalReference, status, currentPeriodEnd }`.
+
+## Exploiter la première phase
+
+Le script d’administration crée les lieux pilotes, les comptes et les abonnements :
+
+```bash
+pnpm --filter @mates/api venue:admin create-establishment "Le Comptoir" "12 rue des Lilas, Paris" 48.8566 2.3522
+pnpm --filter @mates/api venue:admin create-account contact@exemple.fr "Le Comptoir" "<mot de passe>"
+pnpm --filter @mates/api venue:admin link contact@exemple.fr <establishmentId> --verify
+pnpm --filter @mates/api venue:admin subscribe <establishmentId> 30
+pnpm --filter @mates/api venue:admin cancel-subscription <establishmentId>
 ```
 
-Le plafond de capacité ne se déduit pas d’une contrainte de ligne. Chaque réservation verrouille la ligne de l’événement (`SELECT … FOR UPDATE`), additionne les places existantes, puis insère ou refuse dans la même transaction. Les invitations annulées sont retirées par la suppression de leur réservation.
+Sans `--verify`, le compte est rattaché mais ne peut ni créer ni publier : la vérification de propriété reste manuelle.
 
-## Règles de l’API
+## Ce qui reste hors périmètre
 
-- `GET /venue-events?latitude&longitude&cursor` : événements `published` d’établissements à abonnement actif, `window_end` futur, tri distance puis `window_start`, UUID en dernier critère. Retourne les places restantes en mode `hold`, jamais les identités.
-- `GET /venue-events/:id` : détail, plage, mode, places restantes.
-- Création d’invitation avec `venueEventId` : l’heure doit être dans `[window_start, window_end]`, l’établissement et le lieu de l’invitation viennent de l’événement, le nombre de places ne dépasse pas `max_party_size`.
-- Mode `hold` : places vérifiées et bloquées dans la transaction de création. Une erreur de capacité renvoie un code distinct pour afficher « plus assez de places ».
-- Modification du nombre de places par l’organisateur : même verrou, augmentation soumise à la capacité restante.
-- Annulation d’un événement par le lieu : invitations liées annulées dans la même transaction, notifications envoyées après validation.
-- Un abonnement qui expire retire les événements de l’onglet et empêche de nouvelles réservations, sans toucher aux invitations existantes.
-
-## Mobile
-
-- Nouvel onglet « Établissements » : liste d’événements, repli sur une ville choisie à la main sans permission de localisation, état vide explicite quand aucun partenaire n’est proche.
-- Fiche événement : lieu, plage horaire, mode, places restantes.
-- Création restreinte : lieu verrouillé, sélecteur d’heure borné à la plage, nombre de places en mode `hold`.
-- Changement de navigation : nouvelle version de l’application et validation des stores.
-
-## Risques
-
-- Concurrence sur la dernière place : test d’intégration obligatoire avec deux réservations simultanées.
-- Réservations non honorées sans acompte : le lieu ne voit que des agrégats, on mesure le taux de présence avant d’ajouter une règle.
-- Promesse « places réservées » : prévoir des conditions d’utilisation pour les lieux et un moyen de les joindre.
-- Revendication de fiche : vérification manuelle avant de lier un compte à un établissement existant.
-- Facturation de l’abonnement hors application, via le web.
-- Aucun paiement ni lien d’achat dans l’application iOS.
-- Démarrage à froid : peu de partenaires au début, d’où un état vide soigné et un lancement par ville pilote.
-
-## Découpage
-
-1. EV01 : événements, onglet et création bornée à la plage (mode `intent`).
-2. EV02 : mode `hold`, capacité et réservations transactionnelles.
-3. EV03 : abonnement et publication conditionnelle.
-4. EV04 : outil web pour le lieu (compte, événements, vue des groupes).
-5. EV05 : statistiques d’impressions et de sorties créées.
+- **Paiement de l’abonnement** : le webhook applique un état d’abonnement, mais aucun prestataire (Stripe ou autre) n’est branché. À facturer hors application, sur le web ; aucun lien d’achat dans l’application iOS (règles Apple à valider).
+- **Événements d’un autre jour** : non proposés tant que les sorties Mates restent limitées au jour même.
+- **Libération automatique sur un « non »** : non faite ; l’organisateur réduit lui-même ses places.
+- **Liste d’attente, acompte, QR codes d’entrée** : non faits.
+- **Protection contre l’abus** : pas de limitation de débit sur la connexion pro ni sur les compteurs de vues ; à ajouter avant une ouverture large.
+- **Ajout de compte par l’établissement lui-même** : non fait, les comptes sont créés par l’équipe.
+- **Classement payant** : l’onglet ne classe que par distance puis par heure ; aucune priorité payante n’existe, donc aucune mention « sponsorisé » n’est affichée.

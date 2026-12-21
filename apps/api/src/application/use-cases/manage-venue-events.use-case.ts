@@ -63,7 +63,7 @@ export class ManageVenueEventsUseCase {
     if (end.getTime() <= start.getTime()) throw AppErrors.validation("La fin doit suivre le début.");
     if (end.getTime() - start.getTime() > maxWindowMs) throw AppErrors.validation("La plage ne peut pas dépasser 24 heures.");
     assertWindowChangeAllowed({ start: event.windowStart, end: event.windowEnd }, { start, end }, hasReservations);
-    if (input.capacity !== undefined) assertCapacityChangeAllowed(input.capacity, event.reservedPlaces);
+    if (input.capacity !== undefined && event.reservationMode === "hold") assertCapacityChangeAllowed(input.capacity, event.reservedPlaces);
     return {
       ...(input.title !== undefined ? { title: input.title } : {}),
       ...(input.description !== undefined ? { description: input.description } : {}),
