@@ -9,7 +9,7 @@ export const timePresets: readonly TimePreset[] = [
   { label: "2 h", offsetMinutes: 120 }
 ];
 
-function minutesOfDay(date: Date) {
+export function minutesOfDay(date: Date) {
   return date.getHours() * 60 + date.getMinutes();
 }
 
@@ -22,8 +22,22 @@ export function isDayOver(now: Date): boolean {
   return minutesOfDay(now) >= lastMinuteOfDay;
 }
 
+export type MinuteRange = { first: number; last: number };
+
+export function dayRange(now: Date): MinuteRange {
+  return { first: earliestMinute(now), last: lastMinuteOfDay };
+}
+
+export function clampToRange(minute: number, range: MinuteRange): number {
+  return Math.min(Math.max(minute, range.first), range.last);
+}
+
+export function shiftWithinRange(minute: number, deltaMinutes: number, range: MinuteRange): number {
+  return clampToRange(minute + deltaMinutes, range);
+}
+
 export function clampMinute(minute: number, now: Date): number {
-  return Math.min(Math.max(minute, earliestMinute(now)), lastMinuteOfDay);
+  return clampToRange(minute, dayRange(now));
 }
 
 export function presetMinute(preset: TimePreset, now: Date): number | null {
@@ -36,7 +50,7 @@ export function defaultMinute(now: Date): number {
 }
 
 export function shiftMinute(minute: number, deltaMinutes: number, now: Date): number {
-  return clampMinute(minute + deltaMinutes, now);
+  return shiftWithinRange(minute, deltaMinutes, dayRange(now));
 }
 
 export function minuteToParts(minute: number): { hour: string; minute: string } {

@@ -24,6 +24,7 @@ import { describeTally, describeTiming, planFromDetails } from "./planModel";
 import { Responses } from "./Responses";
 import { SharePanel } from "./SharePanel";
 import { VenueActions } from "./VenueActions";
+import { VenueReservationPanel } from "./VenueReservationPanel";
 
 const mapHeight = 260;
 
@@ -104,6 +105,10 @@ export function PlanScreen() {
               <Txt variant="label" tone="inverse">{state === "cancelled" ? "Annulé" : "Terminé"}</Txt>
               <Txt variant="body" tone="inverse">{closedLine}</Txt>
             </View>
+          ) : null}
+
+          {details.venueReservation != null ? (
+            <Gutter label="Places"><VenueReservationPanel invitation={details} canEdit={organizing === true && plan.open} /></Gutter>
           ) : null}
 
           {!organizing ? <AnswerPanel plan={plan} requestedFavour={mine?.advanceRequest ?? null} /> : null}
