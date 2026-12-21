@@ -681,6 +681,58 @@ Une acceptation ne prouve pas que la rencontre a eu lieu. L’ouverture du capot
 
 Dépendances : UX01 à UX08 et ME01. Le premier test peut utiliser un prototype avant développement complet.
 
+## Tickets établissements partenaires
+
+Conception détaillée : `docs/evenements-etablissements.md`. Ces tickets restent soumis à la validation du besoin décrite en AC05.
+
+| ID | Ticket | Priorité | Statut |
+| --- | --- | --- | --- |
+| EV01 | Onglet des événements d’établissements et création bornée à la plage | P3 | À explorer |
+| EV02 | Réservation de places limitées en mode `hold` | P3 | À explorer |
+| EV03 | Abonnement et publication conditionnelle | P3 | À explorer |
+| EV04 | Outil web pour l’établissement | P3 | À explorer |
+| EV05 | Statistiques d’impressions et de sorties créées | P3 | À explorer |
+
+### EV01 Onglet des événements
+
+- [ ] Lister les événements publiés d’établissements abonnés, triés par distance puis par date.
+- [ ] Proposer une ville choisie à la main si la localisation est refusée et un état vide explicite.
+- [ ] Verrouiller le lieu et borner l’heure à la plage de l’événement, avec revérification côté serveur.
+- [ ] Rattacher l’invitation à l’événement sans changer les invitations hors de l’onglet.
+
+### EV02 Places limitées
+
+Dépendances : EV01.
+
+- [ ] Bloquer les places d’un groupe dans la transaction de création, avec verrou sur l’événement.
+- [ ] Refuser un dépassement de capacité ou de taille de groupe avec un code d’erreur distinct.
+- [ ] Libérer les places à l’annulation de l’invitation ou de l’événement.
+- [ ] Ne jamais faire consommer de place supplémentaire à un invité web.
+- [ ] Tester deux réservations simultanées sur la dernière place.
+
+### EV03 Abonnement
+
+Dépendances : AC05 validé ; EV01.
+
+- [ ] Facturer l’abonnement hors de l’application, sans lien d’achat dans l’application iOS.
+- [ ] Retirer les événements de l’onglet à l’expiration sans toucher aux invitations existantes.
+- [ ] Afficher la mention de visibilité sponsorisée si un classement payant est ajouté.
+
+### EV04 Outil web pour l’établissement
+
+Dépendances : EV01.
+
+- [ ] Vérifier manuellement la propriété d’une fiche avant de la lier à un compte.
+- [ ] Créer, modifier et annuler un événement, choisir le mode et la capacité.
+- [ ] Afficher des agrégats de groupes et de personnes, sans identité en mode `intent`.
+
+### EV05 Statistiques
+
+Dépendances : ME01 ; EV01.
+
+- [ ] Mesurer impressions et ouvertures de fiche sans donnée personnelle inutile.
+- [ ] Relier sorties créées et participations confirmées à chaque événement.
+
 ## Tickets techniques
 
 | ID | Ticket | Priorité | Statut |
