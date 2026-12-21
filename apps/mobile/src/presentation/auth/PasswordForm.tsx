@@ -52,7 +52,7 @@ export function PasswordForm({ onAuthenticated, onFailure, onModeChange }: Passw
   return (
     <View style={styles.form}>
       <Selector accessibilityLabel="Mode" options={modeOptions} value={mode} onChange={changeMode} />
-      <Field label={isLogin ? "Pseudo ou identifiant" : "Pseudo"} value={identifier} onChangeText={setIdentifier} placeholder={isLogin ? "nicolas ou nicolas#7647" : "nicolas"} autoCapitalize="none" autoCorrect={false} />
+      <Field label={isLogin ? "Pseudo ou identifiant" : "Pseudo"} value={identifier} onChangeText={setIdentifier} placeholder={isLogin ? "Pseudo ou identifiant" : "Pseudo"} autoCapitalize="none" autoCorrect={false} />
       <Field label="Mot de passe" value={password} onChangeText={setPassword} placeholder="6 caractères minimum" secureTextEntry autoCorrect={false} />
       <Button label={isLogin ? "Se connecter" : "Créer mon compte"} disabled={!canSubmit} loading={pending} onPress={() => { void submit(); }} />
     </View>
