@@ -38,7 +38,7 @@ export function ProfileStep({ pending, onCompleted, onCancel, onFailure }: Profi
     <View style={styles.stack}>
       <Txt variant="headline" accessibilityRole="header">Ton pseudo.</Txt>
       <Txt variant="body" tone="soft">Ton identifiant public sera généré au format pseudo#0000.</Txt>
-      <Field label="Pseudo" value={pseudo} onChangeText={setPseudo} placeholder="nicolas" autoCapitalize="none" autoCorrect={false} />
+      <Field label="Pseudo" value={pseudo} onChangeText={setPseudo} placeholder="Pseudo" autoCapitalize="none" autoCorrect={false} />
       <Button label="Créer mon profil" disabled={!pseudoPattern.test(pseudo.trim())} loading={busy} onPress={() => { void submit(); }} />
       <Button label="Revenir à la connexion" variant="link" disabled={busy} onPress={onCancel} />
     </View>
