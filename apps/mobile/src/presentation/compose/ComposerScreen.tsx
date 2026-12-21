@@ -17,6 +17,7 @@ import { Screen } from "@/presentation/ui/Screen";
 import { Txt } from "@/presentation/ui/Txt";
 import { spacing } from "@/shared/theme";
 import { AudienceSection, type AudienceMode } from "./AudienceSection";
+import { PublicSection } from "./PublicSection";
 import { PlaceSection } from "./PlaceSection";
 import { TimeSection } from "./TimeSection";
 import { usePublishPlan } from "./usePublishPlan";
@@ -38,6 +39,7 @@ export function ComposerScreen() {
   const [place, setPlace] = useState<Place | null>(null);
   const [minute, setMinute] = useState(() => defaultMinute(new Date()));
   const [mode, setMode] = useState<AudienceMode>("friends");
+  const [wantsPublic, setWantsPublic] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const friendList = friends.data ?? [];
   const noFriends = friends.isSuccess && friendList.length === 0;
@@ -46,6 +48,8 @@ export function ComposerScreen() {
   const parts = minuteToParts(timeMinute);
   const timeError = isDayOver(now) ? "Il n’y a plus de créneau aujourd’hui." : getInvitationTimeError(parts.hour, parts.minute, now);
   const placeName = (place?.name ?? query).trim();
+  const placeLocated = place?.latitude != null && place?.longitude != null;
+  const isPublic = wantsPublic && placeLocated;
   const validIds = selectedIds.filter((id) => friendList.some((friend) => friend.id === id));
   const existing = active.data != null && isInvitationOpen(active.data, now) ? active.data : null;
 
@@ -85,7 +89,8 @@ export function ComposerScreen() {
     return {
       ...buildInvitationPlaceInput(place, query, place?.address ?? ""),
       scheduledAt: buildTodayScheduledAtFromParts(parts.hour, parts.minute),
-      ...(effectiveMode === "link" ? { shareOnly: true } : { friendUserIds: validIds })
+      ...(effectiveMode === "link" ? { shareOnly: true } : { friendUserIds: validIds }),
+      ...(isPublic ? { isPublic: true } : {})
     };
   }
 
@@ -102,7 +107,8 @@ export function ComposerScreen() {
   }
 
   const audienceCount = effectiveMode === "link" ? 0 : validIds.length;
-  const summary = `${placeName || "Lieu ?"} · ${formatMinute(timeMinute)} · ${effectiveMode === "link" ? "par lien" : `${audienceCount} ${plural(audienceCount, "personne", "personnes")}`}`;
+  const audienceSummary = effectiveMode === "link" ? "par lien" : `${audienceCount} ${plural(audienceCount, "personne", "personnes")}`;
+  const summary = `${placeName || "Lieu ?"} · ${formatMinute(timeMinute)} · ${audienceSummary}${isPublic ? " · ouverte" : ""}`;
 
   const footer = publish.phase === "idle" ? (
     <View style={styles.footer}>
@@ -115,6 +121,7 @@ export function ComposerScreen() {
         {effectiveMode === "link"
           ? `Créer la sortie de ${formatMinute(timeMinute)} et obtenir le lien ?`
           : `Prévenir ${audienceCount} ${plural(audienceCount, "personne", "personnes")} maintenant ? Chacune reçoit une notification.`}
+        {isPublic ? " Les Mates des environs la verront aussi." : ""}
       </Txt>
       {publish.error !== null ? <Notice text={`Envoi non confirmé : ${publish.error}`} /> : null}
       <View style={styles.pair}>
@@ -148,6 +155,7 @@ export function ComposerScreen() {
           onAddFriend={() => router.push("/people")}
         />
       </Gutter>
+      <Gutter label="04"><PublicSection open={isPublic} placeLocated={placeLocated} onToggle={() => setWantsPublic((value) => !value)} /></Gutter>
     </Screen>
   );
 }
