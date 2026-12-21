@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getInvitationState, type CreateInvitationRequest, type RespondToInvitationRequest } from "@mates/shared";
 import { Platform } from "react-native";
+import type { Coordinates } from "@/domain/place/coordinates";
 import { useApiClient } from "./useApiClient";
 
 type ScheduledInvitation = {
@@ -32,6 +33,29 @@ export function useReceivedInvitations() {
   return useQuery({
     queryKey: ["invitations", "received"],
     queryFn: () => api.listReceivedInvitations()
+  });
+}
+
+export function useNearbyInvitations(position: Coordinates | null) {
+  const api = useApiClient();
+
+  return useQuery({
+    queryKey: ["invitations", "nearby", position?.latitude, position?.longitude],
+    enabled: position !== null,
+    queryFn: () => api.listNearbyInvitations(position!)
+  });
+}
+
+export function useJoinInvitation() {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => api.joinInvitation(id),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["invitations", "nearby"] }),
+      queryClient.invalidateQueries({ queryKey: ["invitations", "received"] })
+    ])
   });
 }
 

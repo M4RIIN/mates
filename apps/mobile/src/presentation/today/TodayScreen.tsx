@@ -12,11 +12,13 @@ import { Txt } from "@/presentation/ui/Txt";
 import { useAuthStore } from "@/infrastructure/storage/auth-store";
 import { useReceivedFriendRequests } from "@/presentation/hooks/useFriends";
 import { useInvitationClock } from "@/presentation/hooks/useInvitationClock";
-import { useCreatedInvitations, useReceivedInvitations } from "@/presentation/hooks/useInvitations";
+import { useCurrentPosition } from "@/presentation/hooks/useCurrentPosition";
+import { useCreatedInvitations, useNearbyInvitations, useReceivedInvitations } from "@/presentation/hooks/useInvitations";
 import { buildPlans, openPlans, pastPlans, pickFocus, type Plan } from "@/presentation/plan/planModel";
 import { formatTime } from "@/shared/date-format";
 import { spacing } from "@/shared/theme";
 import { FocusPlan } from "./FocusPlan";
+import { NearbyPlans } from "./NearbyPlans";
 import { PlanRow } from "./PlanRow";
 
 function todayLabel(now: Date) {
@@ -36,6 +38,8 @@ export function TodayScreen() {
   const received = useReceivedInvitations();
   const created = useCreatedInvitations();
   const now = useInvitationClock();
+  const position = useCurrentPosition();
+  const nearby = useNearbyInvitations(position.data ?? null);
   const [showPast, setShowPast] = useState(false);
   const plans = buildPlans(received.data ?? [], created.data ?? [], now);
   const open = openPlans(plans);
@@ -52,6 +56,7 @@ export function TodayScreen() {
   function refresh() {
     void received.refetch();
     void created.refetch();
+    void nearby.refetch();
   }
 
   const actions = (
@@ -93,6 +98,8 @@ export function TodayScreen() {
           {others.map((plan) => <PlanRow key={plan.id} plan={plan} />)}
         </View>
       ) : null}
+
+      <NearbyPlans plans={nearby.data ?? []} />
 
       {settled && open.length === 0 ? (
         <Gutter>

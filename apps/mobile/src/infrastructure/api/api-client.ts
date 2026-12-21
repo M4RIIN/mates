@@ -11,6 +11,7 @@ import {
   friendRequestSchema,
   invitationDetailsSchema,
   invitationListSchema,
+  nearbyInvitationListSchema,
   placeSearchResponseSchema,
   publicUserSchema,
   receivedInvitationListSchema,
@@ -28,6 +29,7 @@ import {
   type GoogleAuthResponse,
   type InvitationAuditAction,
   type InvitationDetailsDto,
+  type NearbyInvitationDto,
   type PlaceCandidateDto,
   type PublicUserDto,
   type ReceivedInvitationDto,
@@ -195,6 +197,15 @@ export class ApiClient {
 
   getActiveCreatedInvitation(): Promise<InvitationDetailsDto | null> {
     return this.request("GET", "/invitations/created/active", activeInvitationResponseSchema).then((response) => response.invitation);
+  }
+
+  listNearbyInvitations(position: { latitude: number; longitude: number }): Promise<NearbyInvitationDto[]> {
+    const params = new URLSearchParams({ latitude: String(position.latitude), longitude: String(position.longitude) });
+    return this.request("GET", `/invitations/nearby?${params}`, nearbyInvitationListSchema);
+  }
+
+  joinInvitation(id: string): Promise<void> {
+    return this.request("POST", `/invitations/${id}/join`, z.unknown(), {}).then(() => undefined);
   }
 
   getInvitation(id: string): Promise<InvitationDetailsDto> {
