@@ -207,11 +207,15 @@ export const createInvitationRequestSchema = placeInputSchema
     scheduledAt: isoDateTimeSchema,
     friendGroupId: z.string().uuid().optional(),
     friendUserIds: z.array(z.string().uuid()).min(1).max(100).optional(),
-    shareOnly: z.boolean().optional()
+    shareOnly: z.boolean().optional(),
+    isPublic: z.boolean().optional()
   })
   .refine((value) => !(value.friendGroupId !== undefined && value.friendUserIds !== undefined), {
     message: "friendGroupId and friendUserIds are mutually exclusive",
     path: ["friendUserIds"]
+  })
+  .refine((value) => !value.isPublic || (value.latitude !== undefined && value.longitude !== undefined), {
+    message: "Une sortie ouverte au public a besoin d’un lieu localisé.", path: ["isPublic"]
   })
   .refine((value) => !value.shareOnly || (value.friendGroupId === undefined && value.friendUserIds === undefined), {
     message: "Une sortie par lien ne peut pas être envoyée à des amis en même temps.", path: ["shareOnly"]
@@ -282,6 +286,7 @@ export const invitationDetailsSchema = z.object({
   scheduledAt: isoDateTimeSchema,
   createdAt: isoDateTimeSchema,
   canceledAt: isoDateTimeSchema.nullable(),
+  isPublic: z.boolean().default(false),
   recipients: z.array(invitationRecipientSchema),
   guestResponses: z.array(guestResponseSchema).optional()
 });
@@ -294,6 +299,25 @@ export type ReceivedInvitationDto = z.infer<typeof receivedInvitationSchema>;
 
 export const invitationListSchema = z.array(invitationDetailsSchema);
 export const receivedInvitationListSchema = z.array(receivedInvitationSchema);
+
+export const nearbyRadiusKm = 25;
+
+export const nearbyInvitationsQuerySchema = z.object({
+  latitude: z.coerce.number().finite().min(-90).max(90),
+  longitude: z.coerce.number().finite().min(-180).max(180)
+});
+
+export const nearbyInvitationSchema = z.object({
+  id: z.string().uuid(),
+  organizerPseudo: pseudoSchema,
+  placeName: z.string(),
+  placeAddress: z.string().nullable(),
+  scheduledAt: isoDateTimeSchema,
+  distanceKm: z.number().min(0),
+  goingCount: z.number().int().min(0)
+});
+export type NearbyInvitationDto = z.infer<typeof nearbyInvitationSchema>;
+export const nearbyInvitationListSchema = z.array(nearbyInvitationSchema);
 
 export const userSearchQuerySchema = z.object({
   tag: publicTagSchema

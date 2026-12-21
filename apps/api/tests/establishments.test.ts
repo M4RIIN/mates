@@ -71,7 +71,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("establishments and statistics o
     try {
       await cp(migrationsFolder, fixture, { recursive: true });
       const journal = JSON.parse(await readFile(join(fixture, "meta/_journal.json"), "utf8"));
-      await writeFile(join(fixture, "meta/_journal.json"), JSON.stringify({ ...journal, entries: journal.entries.slice(0, -1) }));
+      await writeFile(join(fixture, "meta/_journal.json"), JSON.stringify({ ...journal, entries: journal.entries.slice(0, journal.entries.findIndex((entry: { tag: string }) => entry.tag === "0011_establishment_statistics")) }));
       await migrate(drizzle(sql), { migrationsFolder: fixture });
       await sql`INSERT INTO users (id, pseudo, public_tag) VALUES (${owner}, 'Alex', 'Alex#1234'), (${camille}, 'Camille', 'Camille#1234')`;
       for (const [id, name, address, lat] of [

@@ -19,6 +19,24 @@ export type CreateInvitationRecordInput = {
   latitude: number | null;
   longitude: number | null;
   scheduledAt: Date;
+  isPublic?: boolean;
+};
+
+export type NearbyInvitationRecord = {
+  id: string;
+  organizerPseudo: string;
+  placeName: string;
+  placeAddress: string | null;
+  scheduledAt: Date;
+  latitude: number;
+  longitude: number;
+  goingCount: number;
+};
+
+export type NearbySearchArea = {
+  latitude: number;
+  longitude: number;
+  radiusKm: number;
 };
 
 export type InvitationRecord = CreateInvitationRecordInput & {
@@ -101,4 +119,6 @@ export interface InvitationRepository {
   findActiveByCreator(userId: string, now: Date): Promise<InvitationDetailsRecord | null>;
   listCreatedByUser(userId: string): Promise<InvitationDetailsRecord[]>;
   listReceivedByUser(userId: string): Promise<ReceivedInvitationRecord[]>;
+  listPublicInArea(viewerId: string, area: NearbySearchArea, now: Date): Promise<NearbyInvitationRecord[]>;
+  addRecipient(invitationId: string, userId: string): Promise<void>;
 }

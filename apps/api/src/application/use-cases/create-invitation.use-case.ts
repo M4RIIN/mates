@@ -23,7 +23,8 @@ export class CreateInvitationUseCase {
       placeAddress: input.placeAddress ?? null,
       latitude: input.latitude ?? null,
       longitude: input.longitude ?? null,
-      scheduledAt
+      scheduledAt,
+      ...(input.isPublic === true ? { isPublic: true } : {})
     });
   }
 }

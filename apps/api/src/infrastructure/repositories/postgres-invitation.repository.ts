@@ -1,10 +1,12 @@
 import { resolveEstablishment } from "./postgres-establishment.repository.js";
-import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
+import { and, between, desc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { invitationCoordinationDurationMs, isInvitationOpen } from "@mates/shared";
 import { AppErrors } from "../../domain/shared/app-error.js";
 import type {
   CreateInvitationAuditEventInput,
   CreateInvitationRecordInput,
+  NearbyInvitationRecord,
+  NearbySearchArea,
   InvitationAuditEventRecord,
   InvitationDetailsRecord,
   InvitationFriendGroupRecord,
@@ -16,6 +18,7 @@ import type {
   UpdateInvitationResponseInput
 } from "../../application/ports/invitation-repository.js";
 import type { PublicUserRecord } from "../../application/ports/user-repository.js";
+import { boundingBoxOf } from "../../domain/shared/geo.js";
 import type { AppDb } from "../db/client.js";
 import { invitationGuestResponses, friendGroups, invitationAuditEvents, invitationRecipients, invitations, users } from "../db/schema.js";
 
@@ -30,6 +33,7 @@ function toInvitationRecord(row: typeof invitations.$inferSelect): InvitationRec
     latitude: row.latitude,
     longitude: row.longitude,
     scheduledAt: row.scheduledAt,
+    isPublic: row.isPublic,
     createdAt: row.createdAt,
     canceledAt: row.canceledAt
   };
@@ -94,6 +98,7 @@ export class PostgresInvitationRepository implements InvitationRepository {
           latitude: input.latitude,
           longitude: input.longitude,
           scheduledAt: input.scheduledAt,
+          isPublic: input.isPublic ?? false,
           canceledAt: null
         })
         .returning();
@@ -123,6 +128,45 @@ export class PostgresInvitationRepository implements InvitationRepository {
         }))
       )
       .onConflictDoNothing();
+  }
+
+  async addRecipient(invitationId: string, userId: string): Promise<void> {
+    await this.addRecipients(invitationId, [userId]);
+  }
+
+  async listPublicInArea(viewerId: string, area: NearbySearchArea, now: Date): Promise<NearbyInvitationRecord[]> {
+    const box = boundingBoxOf(area);
+    const rows = await this.db
+      .select({
+        invitation: invitations,
+        organizerPseudo: users.pseudo,
+        goingCount: sql<number>`(select count(*)::int from ${invitationRecipients} r where r.invitation_id = ${invitations.id} and r.response_status = 'yes')`
+      })
+      .from(invitations)
+      .innerJoin(users, eq(users.id, invitations.creatorId))
+      .where(and(
+        eq(invitations.isPublic, true),
+        isNull(invitations.canceledAt),
+        ne(invitations.creatorId, viewerId),
+        gt(invitations.scheduledAt, new Date(now.getTime() - invitationCoordinationDurationMs)),
+        between(invitations.latitude, box.minLatitude, box.maxLatitude),
+        between(invitations.longitude, box.minLongitude, box.maxLongitude),
+        sql`not exists (select 1 from ${invitationRecipients} mine where mine.invitation_id = ${invitations.id} and mine.user_id = ${viewerId})`
+      ))
+      .orderBy(invitations.scheduledAt);
+
+    return rows.flatMap(({ invitation, organizerPseudo, goingCount }) =>
+      invitation.latitude === null || invitation.longitude === null ? [] : [{
+        id: invitation.id,
+        organizerPseudo,
+        placeName: invitation.placeName,
+        placeAddress: invitation.placeAddress,
+        scheduledAt: invitation.scheduledAt,
+        latitude: invitation.latitude,
+        longitude: invitation.longitude,
+        goingCount
+      }]
+    );
   }
 
   async createAuditEvent(input: CreateInvitationAuditEventInput): Promise<InvitationAuditEventRecord> {

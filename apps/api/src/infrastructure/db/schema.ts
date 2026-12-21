@@ -169,9 +169,11 @@ export const invitations = pgTable(
     longitude: doublePrecision("longitude"),
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
     canceledAt: timestamp("canceled_at", { withTimezone: true }),
+    isPublic: boolean("is_public").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
   },
   (table) => ({
+    publicScheduledIdx: index("invitations_public_scheduled_idx").on(table.scheduledAt).where(sql`${table.isPublic}`),
     creatorIdx: index("invitations_creator_idx").on(table.creatorId),
     establishmentCreatedIdx: index("invitations_establishment_created_idx").on(table.establishmentId, table.createdAt),
     establishmentScheduledIdx: index("invitations_establishment_scheduled_idx").on(table.establishmentId, table.scheduledAt),

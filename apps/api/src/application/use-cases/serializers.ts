@@ -53,6 +53,7 @@ export function toInvitationDetailsDto(invitation: InvitationDetailsRecord, view
     scheduledAt: invitation.scheduledAt.toISOString(),
     createdAt: invitation.createdAt.toISOString(),
     canceledAt: invitation.canceledAt?.toISOString() ?? null,
+    isPublic: invitation.isPublic ?? false,
     guestResponses: (invitation.guestResponses ?? []).map(toGuestResponseDto),
     recipients: invitation.recipients.map(recipient => toInvitationRecipientDto(recipient, viewerId === invitation.creator.id || viewerId === recipient.user.id))
   };

@@ -1,13 +1,14 @@
 import type { Hono } from "hono";
 import {
   createInvitationRequestSchema,
+  nearbyInvitationsQuerySchema,
   respondToInvitationRequestSchema,
   trackInvitationAuditEventRequestSchema
 } from "@mates/shared";
 import { z } from "zod";
 import type { AppContainer } from "../../infrastructure/container.js";
 import { createAuthMiddleware } from "../middlewares/auth-middleware.js";
-import { parseJsonBody, parseParam } from "../validators/parse-request.js";
+import { parseJsonBody, parseParam, parseQuery } from "../validators/parse-request.js";
 import type { AppBindings } from "../types.js";
 
 const idParamSchema = z.string().uuid();
@@ -28,6 +29,21 @@ export function registerInvitationRoutes(app: Hono<AppBindings>, container: AppC
   app.get("/invitations/received", auth, async (context) => {
     const invitations = await container.useCases.listReceivedInvitations.execute(context.get("currentUserId"));
     return context.json(invitations);
+  });
+
+  app.get("/invitations/nearby", auth, async (context) => {
+    const position = parseQuery(nearbyInvitationsQuerySchema, context.req.query());
+    const invitations = await container.useCases.listNearbyInvitations.execute({
+      viewerId: context.get("currentUserId"),
+      ...position
+    });
+    return context.json(invitations);
+  });
+
+  app.post("/invitations/:id/join", auth, async (context) => {
+    const invitationId = parseParam(idParamSchema, context.req.param("id"));
+    await container.useCases.joinPublicInvitation.execute({ invitationId, userId: context.get("currentUserId") });
+    return context.json({ ok: true });
   });
 
   app.get("/invitations/created", auth, async (context) => {
