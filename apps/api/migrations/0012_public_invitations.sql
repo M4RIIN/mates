@@ -1,0 +1,2 @@
+ALTER TABLE "invitations" ADD COLUMN "is_public" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+CREATE INDEX "invitations_public_scheduled_idx" ON "invitations" USING btree ("scheduled_at") WHERE "invitations"."is_public";

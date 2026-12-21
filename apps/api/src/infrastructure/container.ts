@@ -37,6 +37,10 @@ import type { ListReceivedFriendRequestsUseCase } from "../application/use-cases
 import { ListReceivedFriendRequestsUseCase as ListReceivedFriendRequests } from "../application/use-cases/list-received-friend-requests.use-case.js";
 import type { ListSentFriendRequestsUseCase } from "../application/use-cases/list-sent-friend-requests.use-case.js";
 import { ListSentFriendRequestsUseCase as ListSentFriendRequests } from "../application/use-cases/list-sent-friend-requests.use-case.js";
+import type { ListNearbyInvitationsUseCase } from "../application/use-cases/list-nearby-invitations.use-case.js";
+import { ListNearbyInvitationsUseCase as ListNearbyInvitations } from "../application/use-cases/list-nearby-invitations.use-case.js";
+import type { JoinPublicInvitationUseCase } from "../application/use-cases/join-public-invitation.use-case.js";
+import { JoinPublicInvitationUseCase as JoinPublicInvitation } from "../application/use-cases/join-public-invitation.use-case.js";
 import type { ListReceivedInvitationsUseCase } from "../application/use-cases/list-received-invitations.use-case.js";
 import { ListReceivedInvitationsUseCase as ListReceivedInvitations } from "../application/use-cases/list-received-invitations.use-case.js";
 import type { LoginUserUseCase } from "../application/use-cases/login-user.use-case.js";
@@ -104,6 +108,8 @@ export type AppUseCases = {
   getInvitationDetails: GetInvitationDetailsUseCase;
   getActiveCreatedInvitation: GetActiveCreatedInvitationUseCase;
   listReceivedInvitations: ListReceivedInvitationsUseCase;
+  listNearbyInvitations: ListNearbyInvitationsUseCase;
+  joinPublicInvitation: JoinPublicInvitationUseCase;
   listCreatedInvitations: ListCreatedInvitationsUseCase;
   registerPushToken: RegisterPushTokenUseCase;
   searchPlaces: SearchPlacesUseCase;
@@ -230,6 +236,7 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
         ? new FirebaseCloudMessagingGateway(env.FIREBASE_SERVICE_ACCOUNT_JSON)
         : new ConsoleNotificationGateway();
   const realtime = new InMemoryRealtimeGateway();
+  const respondToInvitation = new RespondToInvitation(invitations, realtime, { pushTokens, notifications });
 
   return {
     auth,
@@ -272,7 +279,9 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
         realtime
       ),
       cancelInvitation: new CancelInvitation(invitations, pushTokens, notifications, realtime),
-      respondToInvitation: new RespondToInvitation(invitations, realtime, { pushTokens, notifications }),
+      respondToInvitation,
+      joinPublicInvitation: new JoinPublicInvitation(invitations, respondToInvitation),
+      listNearbyInvitations: new ListNearbyInvitations(invitations),
       trackInvitationAuditEvent: new TrackInvitationAuditEvent(invitations),
       getInvitationDetails: new GetInvitationDetails(invitations),
       getActiveCreatedInvitation: new GetActiveCreatedInvitation(invitations),
