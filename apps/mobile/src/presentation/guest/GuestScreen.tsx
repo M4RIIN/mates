@@ -1,11 +1,8 @@
-import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { Linking, StyleSheet, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { getInvitationState, isInvitationOpen } from "@mates/shared";
 import { ApiClientError } from "@/infrastructure/api/api-client";
-import { useAuthStore } from "@/infrastructure/storage/auth-store";
-import { LoginScreen } from "@/presentation/auth/LoginScreen";
 import { useApiClient } from "@/presentation/hooks/useApiClient";
 import { getErrorMessage } from "@/presentation/hooks/useErrorMessage";
 import { useInvitationClock } from "@/presentation/hooks/useInvitationClock";
@@ -22,6 +19,7 @@ import { useGuestResponse } from "./useGuestResponse";
 
 const tokenPattern = /^[a-f0-9]{64}$/;
 const refreshIntervalMs = 30000;
+const organizerSiteUrl = "https://www.equipe4.fr";
 
 export function GuestScreen() {
   const params = useLocalSearchParams<{ token?: string | string[] }>();
@@ -32,20 +30,14 @@ export function GuestScreen() {
 function GuestContent({ token }: { token: string }) {
   const valid = tokenPattern.test(token);
   const api = useApiClient();
-  const authToken = useAuthStore((state) => state.token);
   const invitation = useQuery({ queryKey: ["shared-invitation", token], queryFn: () => api.getSharedInvitation(token), enabled: valid, retry: false, refetchInterval: refreshIntervalMs });
   const guest = useGuestResponse(token, invitation.data, () => { void invitation.refetch(); });
-  const [signingIn, setSigningIn] = useState(false);
   const now = useInvitationClock();
   const data = invitation.data;
   const unavailable = invitation.error instanceof ApiClientError && (invitation.error.status === 400 || invitation.error.status === 404);
   const closed = data === undefined || data.closed || !isInvitationOpen(data, now);
   const ongoing = data !== undefined && getInvitationState(data, now) === "ongoing" && !closed;
   const formVisible = !closed && guest.guestKey !== null && (guest.response === null || guest.editing);
-
-  if (signingIn && authToken === null) {
-    return <LoginScreen returnTo="/propose" returnHint="Après connexion, prépare ta prochaine sortie. Ta réponse reste enregistrée." />;
-  }
 
   return (
     <Screen label="Invitation">
@@ -104,7 +96,7 @@ function GuestContent({ token }: { token: string }) {
               <Gutter label="Suite">
                 <View style={styles.stack}>
                   <Txt variant="bodyStrong">À toi de proposer la prochaine sortie ?</Txt>
-                  <Button label="Organiser la mienne" variant="outline" onPress={() => { if (authToken !== null) router.push("/propose"); else setSigningIn(true); }} />
+                  <Button label="Organiser la mienne" variant="outline" onPress={() => void Linking.openURL(organizerSiteUrl)} />
                 </View>
               </Gutter>
             </>
