@@ -31,8 +31,12 @@ export function presetMinute(preset: TimePreset, now: Date): number | null {
   return target > lastMinuteOfDay ? null : target;
 }
 
+function nextFullHourMinute(now: Date): number {
+  return (Math.floor(minutesOfDay(now) / 60) + 1) * 60;
+}
+
 export function defaultMinute(now: Date): number {
-  return clampMinute(presetMinute(timePresets[0]!, now) ?? lastMinuteOfDay, now);
+  return clampMinute(nextFullHourMinute(now), now);
 }
 
 export function shiftMinute(minute: number, deltaMinutes: number, now: Date): number {
