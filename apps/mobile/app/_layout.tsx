@@ -7,6 +7,7 @@ import { useAuthStore } from "@/infrastructure/storage/auth-store";
 import { useNotificationNavigation, useRegisterPushNotifications } from "@/presentation/hooks/usePushNotifications";
 import { useRealtimeUpdates } from "@/presentation/hooks/useRealtimeUpdates";
 import { BootScreen } from "@/presentation/ui/BootScreen";
+import { SnowOverlay } from "@/presentation/ui/SnowOverlay";
 import { useAppFonts } from "@/presentation/ui/fonts";
 import { colors } from "@/shared/theme";
 
@@ -39,6 +40,7 @@ export default function RootLayout() {
           <Stack.Screen name="me" />
         </Stack.Protected>
       </Stack>
+      <SnowOverlay />
     </QueryClientProvider>
   );
 }

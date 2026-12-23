@@ -9,6 +9,11 @@ export const colors = {
   scrim: "rgba(10, 10, 10, 0.42)"
 } as const;
 
+export const snow = {
+  fill: "rgba(255, 255, 255, 0.92)",
+  edge: "rgba(85, 85, 79, 0.35)"
+} as const;
+
 export const fonts = {
   sans: "Inter_500Medium",
   sansSemi: "Inter_600SemiBold",
