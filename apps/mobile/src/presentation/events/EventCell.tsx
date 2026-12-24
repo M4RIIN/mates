@@ -28,13 +28,13 @@ export function EventCell({ event, selected, onPress }: EventCellProps) {
             <EventPhoto url={event.establishment.photoUrl} name={event.establishment.name} size={photoSize} />
             {distanceTag !== null ? (
               <View style={styles.distanceTag} accessible accessibilityLabel={`À ${distanceTag}`}>
-                <Txt variant="label" tone="inverse" numberOfLines={1} adjustsFontSizeToFit style={styles.distanceText}>{distanceTag}</Txt>
+                <Txt variant="label" tone="inverse" numberOfLines={1} style={styles.distanceText}>{distanceTag}</Txt>
               </View>
             ) : null}
           </View>
           <View style={styles.text}>
-            <Txt variant="bodyStrong" numberOfLines={2} style={styles.title}>{event.title}</Txt>
-            <Txt variant="caption" tone="soft" numberOfLines={3} style={styles.description}>{event.description}</Txt>
+            <Txt variant="bodyStrong" style={styles.title}>{event.title}</Txt>
+            <Txt variant="caption" tone="soft" style={styles.description}>{event.description}</Txt>
           </View>
         </View>
       )}
@@ -47,8 +47,8 @@ const styles = StyleSheet.create({
   cell: { flex: 1, flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, padding: spacing.sm, borderWidth: 2, borderColor: colors.line, borderRadius: radii.control, backgroundColor: colors.paperRaised },
   selected: { borderColor: colors.ink },
   pressed: { backgroundColor: colors.line },
-  visual: { width: photoSize, gap: spacing.xs },
-  distanceTag: { width: photoSize, paddingVertical: 2, paddingHorizontal: spacing.xs, alignItems: "center", backgroundColor: colors.ink, borderRadius: radii.control },
+  visual: { minWidth: photoSize, alignItems: "flex-start", gap: spacing.xs },
+  distanceTag: { minWidth: photoSize, paddingVertical: 2, paddingHorizontal: spacing.xs, alignItems: "center", backgroundColor: colors.ink, borderRadius: radii.control },
   distanceText: { fontSize: 11, lineHeight: 14, letterSpacing: 0.3 },
   text: { flex: 1, gap: 2 },
   title: { fontSize: 14, lineHeight: 17 },
