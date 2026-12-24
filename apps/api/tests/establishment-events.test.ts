@@ -20,7 +20,10 @@ function eventAt(id: string, latitude: number, longitude: number): Establishment
 function repositoryOf(records: EstablishmentEventRecord[]): EstablishmentEventRepository {
   return {
     listEndingAfter: async () => records,
-    findById: async (id) => records.find((record) => record.id === id) ?? null
+    findById: async (id) => records.find((record) => record.id === id) ?? null,
+    listByEstablishment: async (establishmentId) => records.filter((record) => record.establishment.id === establishmentId),
+    create: async () => undefined,
+    deleteOwned: async () => false
   };
 }
 

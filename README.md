@@ -10,6 +10,12 @@ La [fiche de suivi des fonctionnalités et améliorations produit](docs/product-
 
 Une sortie est « À venir » avant l’heure prévue, « En cours » pendant les deux heures suivantes, puis « Terminée ». Pendant cette fenêtre, les réponses, retards et itinéraires restent accessibles ; une annulation ferme immédiatement la coordination. La règle partagée s’applique au mobile, au web et à l’API, sans migration de données. Une sortie à 23 h 30 reste active jusqu’à 1 h 30 et ne bloque plus la création après cette fermeture. Les arrivées estimées correspondent à l’heure du rendez-vous plus le retard déclaré ; les invités web conservent leurs réponses oui/non sans compte.
 
+## Back office des établissements
+
+L'API sert un back office web sur `/backoffice` (la racine `/` y redirige). Un établissement y demande un compte (l'adresse est géolocalisée), un administrateur l'accepte, puis l'établissement publie ses événements (titre, description, date et créneau en heure de Paris), affichés dans l'application.
+
+Compte administrateur : `BACKOFFICE_ADMIN_LOGIN` et `BACKOFFICE_ADMIN_PASSWORD` le créent au démarrage. Sans ces variables, un compte de démonstration `admin` / `admin` est créé tant que `NODE_ENV` n'est pas `production`.
+
 ## Structure
 
 ```txt

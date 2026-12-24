@@ -6,6 +6,7 @@ import { AppError } from "../domain/shared/app-error.js";
 import type { AppContainer } from "../infrastructure/container.js";
 import { logger, serializeError } from "../infrastructure/logger.js";
 import { registerAuthRoutes } from "./routes/auth-routes.js";
+import { registerBackofficeRoutes } from "./routes/backoffice-routes.js";
 import { registerEventRoutes } from "./routes/event-routes.js";
 import { registerFriendRoutes } from "./routes/friend-routes.js";
 import { registerInvitationRoutes } from "./routes/invitation-routes.js";
@@ -62,6 +63,7 @@ export function createHttpApp(container: AppContainer): Hono<AppBindings> {
   registerFriendRoutes(app, container);
   registerPlaceRoutes(app, container);
   registerEventRoutes(app, container);
+  registerBackofficeRoutes(app, container);
   registerInvitationRoutes(app, container);
 
   app.notFound((context) => {

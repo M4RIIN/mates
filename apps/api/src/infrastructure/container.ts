@@ -61,6 +61,15 @@ import type { TrackInvitationAuditEventUseCase } from "../application/use-cases/
 import { TrackInvitationAuditEventUseCase as TrackInvitationAuditEvent } from "../application/use-cases/track-invitation-audit-event.use-case.js";
 import { GetEstablishmentEventUseCase } from "../application/use-cases/get-establishment-event.use-case.js";
 import { ListNearbyEventsUseCase } from "../application/use-cases/list-nearby-events.use-case.js";
+import { AuthenticateBackofficeUseCase } from "../application/use-cases/authenticate-backoffice.use-case.js";
+import { CreateEstablishmentEventUseCase } from "../application/use-cases/create-establishment-event.use-case.js";
+import { DeleteEstablishmentEventUseCase } from "../application/use-cases/delete-establishment-event.use-case.js";
+import { EnsureBackofficeAdminUseCase } from "../application/use-cases/ensure-backoffice-admin.use-case.js";
+import { GetBackofficeAccountUseCase } from "../application/use-cases/get-backoffice-account.use-case.js";
+import { ListEstablishmentAccountsUseCase } from "../application/use-cases/list-establishment-accounts.use-case.js";
+import { ListOwnEstablishmentEventsUseCase } from "../application/use-cases/list-own-establishment-events.use-case.js";
+import { RequestEstablishmentAccountUseCase } from "../application/use-cases/request-establishment-account.use-case.js";
+import { ReviewEstablishmentAccountUseCase } from "../application/use-cases/review-establishment-account.use-case.js";
 import type { PlaceSearchPort } from "../application/ports/place-search-port.js";
 import type { TokenService } from "../application/ports/token-service.js";
 import type { GoogleIdentityVerifier } from "../application/ports/google-identity-verifier.js";
@@ -76,12 +85,14 @@ import { InMemoryRealtimeGateway } from "./realtime/in-memory-realtime.gateway.j
 import { PostgresFriendGroupRepository } from "./repositories/postgres-friend-group.repository.js";
 import { PostgresFriendshipRepository } from "./repositories/postgres-friendship.repository.js";
 import { PostgresEstablishmentRepository } from "./repositories/postgres-establishment.repository.js";
+import { PostgresBackofficeAccountRepository } from "./repositories/postgres-backoffice-account.repository.js";
 import { PostgresEstablishmentEventRepository } from "./repositories/postgres-establishment-event.repository.js";
 import { PostgresInvitationRepository } from "./repositories/postgres-invitation.repository.js";
 import { PostgresPushTokenRepository } from "./repositories/postgres-push-token.repository.js";
 import { PostgresUserRepository } from "./repositories/postgres-user.repository.js";
 import { BcryptPasswordHasher } from "./security/bcrypt-password-hasher.js";
 import { GoogleIdentityTokenVerifier } from "./security/google-identity-token-verifier.js";
+import { BackofficeSessionService } from "./security/backoffice-session-service.js";
 import { JoseTokenService } from "./security/jose-token-service.js";
 
 export type AppUseCases = {
@@ -118,6 +129,15 @@ export type AppUseCases = {
   searchPlaces: SearchPlacesUseCase;
   listNearbyEvents: ListNearbyEventsUseCase;
   getEstablishmentEvent: GetEstablishmentEventUseCase;
+  ensureBackofficeAdmin: EnsureBackofficeAdminUseCase;
+  authenticateBackoffice: AuthenticateBackofficeUseCase;
+  getBackofficeAccount: GetBackofficeAccountUseCase;
+  requestEstablishmentAccount: RequestEstablishmentAccountUseCase;
+  listEstablishmentAccounts: ListEstablishmentAccountsUseCase;
+  reviewEstablishmentAccount: ReviewEstablishmentAccountUseCase;
+  createEstablishmentEvent: CreateEstablishmentEventUseCase;
+  listOwnEstablishmentEvents: ListOwnEstablishmentEventsUseCase;
+  deleteEstablishmentEvent: DeleteEstablishmentEventUseCase;
 };
 
 export type AuthConfig = {
@@ -130,6 +150,7 @@ export type AppContainer = {
   auth: AuthConfig;
   tokenService: TokenService;
   realtime: InMemoryRealtimeGateway;
+  backofficeSessions: BackofficeSessionService;
   useCases: AppUseCases;
 };
 
@@ -213,6 +234,7 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
   const invitations = new PostgresInvitationRepository(db);
   const pushTokens = new PostgresPushTokenRepository(db);
   const establishmentEvents = new PostgresEstablishmentEventRepository(db);
+  const backofficeAccounts = new PostgresBackofficeAccountRepository(db);
   const placeSearch = createPlaceSearchAdapter(env);
   const passwordHasher = new BcryptPasswordHasher();
   const tokenService = new JoseTokenService(
@@ -255,6 +277,7 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
       }
     },
     realtime,
+    backofficeSessions: new BackofficeSessionService(requireEnv(env, "JWT_SECRET"), 7),
     useCases: {
       invitationSharing: new InvitationSharingUseCase(invitations, new PostgresInvitationSharingRepository(db), realtime),
       appleAuth: new AppleAuthUseCase(users, appleIdentity, tokenService),
@@ -296,7 +319,16 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
       registerPushToken: new RegisterPushToken(pushTokens),
       searchPlaces: new SearchPlaces(placeSearch, new PostgresEstablishmentRepository(db)),
       listNearbyEvents: new ListNearbyEventsUseCase(establishmentEvents),
-      getEstablishmentEvent: new GetEstablishmentEventUseCase(establishmentEvents)
+      getEstablishmentEvent: new GetEstablishmentEventUseCase(establishmentEvents),
+      ensureBackofficeAdmin: new EnsureBackofficeAdminUseCase(backofficeAccounts, passwordHasher),
+      authenticateBackoffice: new AuthenticateBackofficeUseCase(backofficeAccounts, passwordHasher),
+      getBackofficeAccount: new GetBackofficeAccountUseCase(backofficeAccounts),
+      requestEstablishmentAccount: new RequestEstablishmentAccountUseCase(backofficeAccounts, placeSearch, passwordHasher),
+      listEstablishmentAccounts: new ListEstablishmentAccountsUseCase(backofficeAccounts),
+      reviewEstablishmentAccount: new ReviewEstablishmentAccountUseCase(backofficeAccounts),
+      createEstablishmentEvent: new CreateEstablishmentEventUseCase(establishmentEvents),
+      listOwnEstablishmentEvents: new ListOwnEstablishmentEventsUseCase(establishmentEvents),
+      deleteEstablishmentEvent: new DeleteEstablishmentEventUseCase(establishmentEvents)
     }
   };
 }

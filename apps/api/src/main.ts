@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { serve } from "@hono/node-server";
 import { createHttpApp } from "./http/app.js";
+import { resolveBackofficeAdmin } from "./infrastructure/backoffice-admin-config.js";
 import { createContainerFromEnv } from "./infrastructure/container.js";
 import { migrateDatabase } from "./infrastructure/db/migrate.js";
 import { logger, serializeError } from "./infrastructure/logger.js";
@@ -34,6 +35,8 @@ try {
   await migrateDatabase(databaseUrl);
 
   const container = createContainerFromEnv(process.env);
+  const backofficeAdmin = resolveBackofficeAdmin(process.env);
+  if (backofficeAdmin !== null) await container.useCases.ensureBackofficeAdmin.execute(backofficeAdmin.login, backofficeAdmin.password);
   const app = createHttpApp(container);
   const realtime = createNodeRealtimeServer(container);
   const server = serve(

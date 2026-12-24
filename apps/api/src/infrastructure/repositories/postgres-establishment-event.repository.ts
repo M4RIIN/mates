@@ -1,5 +1,5 @@
-import { and, eq, gt, isNotNull } from "drizzle-orm";
-import type { EstablishmentEventRecord, EstablishmentEventRepository } from "../../application/ports/establishment-event-repository.js";
+import { and, desc, eq, gt, isNotNull } from "drizzle-orm";
+import type { EstablishmentEventRecord, EstablishmentEventRepository, NewEstablishmentEvent } from "../../application/ports/establishment-event-repository.js";
 import type { AppDb } from "../db/client.js";
 import { establishmentEvents as events, establishments } from "../db/schema.js";
 
@@ -51,5 +51,24 @@ export class PostgresEstablishmentEventRepository implements EstablishmentEventR
       .innerJoin(establishments, eq(establishments.id, events.establishmentId))
       .where(and(eq(events.id, id), eq(establishments.active, true)));
     return rows.flatMap(toRecord)[0] ?? null;
+  }
+
+  async listByEstablishment(establishmentId: string): Promise<EstablishmentEventRecord[]> {
+    const rows = await this.db.select(selectedColumns).from(events)
+      .innerJoin(establishments, eq(establishments.id, events.establishmentId))
+      .where(and(eq(events.establishmentId, establishmentId), isNotNull(establishments.latitude)))
+      .orderBy(desc(events.startsAt), events.id);
+    return rows.flatMap(toRecord);
+  }
+
+  async create(event: NewEstablishmentEvent): Promise<void> {
+    await this.db.insert(events).values(event);
+  }
+
+  async deleteOwned(id: string, establishmentId: string): Promise<boolean> {
+    const deleted = await this.db.delete(events)
+      .where(and(eq(events.id, id), eq(events.establishmentId, establishmentId)))
+      .returning({ id: events.id });
+    return deleted.length > 0;
   }
 }
