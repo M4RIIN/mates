@@ -1,1 +1,1 @@
-export { TodayScreen as default } from "@/presentation/today/TodayScreen";
+export { HomeScreen as default } from "@/presentation/home/HomeScreen";

@@ -9,6 +9,8 @@ import {
   friendSchema,
   friendGroupSchema,
   friendRequestSchema,
+  establishmentEventListSchema,
+  establishmentEventSchema,
   invitationDetailsSchema,
   invitationListSchema,
   nearbyInvitationListSchema,
@@ -22,6 +24,7 @@ import {
   type CreateInvitationRequest,
   type CurrentUserDto,
   type CreateFriendGroupRequest,
+  type EstablishmentEventDto,
   type FriendDto,
   type FriendGroupDto,
   type FriendRequestDto,
@@ -202,6 +205,15 @@ export class ApiClient {
   listNearbyInvitations(position: { latitude: number; longitude: number }): Promise<NearbyInvitationDto[]> {
     const params = new URLSearchParams({ latitude: String(position.latitude), longitude: String(position.longitude) });
     return this.request("GET", `/invitations/nearby?${params}`, nearbyInvitationListSchema);
+  }
+
+  listNearbyEvents(position: { latitude: number; longitude: number } | null): Promise<EstablishmentEventDto[]> {
+    const params = position === null ? "" : `?${new URLSearchParams({ latitude: String(position.latitude), longitude: String(position.longitude) })}`;
+    return this.request("GET", `/events/nearby${params}`, establishmentEventListSchema);
+  }
+
+  getEvent(id: string): Promise<EstablishmentEventDto> {
+    return this.request("GET", `/events/${id}`, establishmentEventSchema);
   }
 
   joinInvitation(id: string): Promise<void> {

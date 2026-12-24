@@ -14,16 +14,17 @@ type ScreenProps = {
   back?: boolean;
   onBack?: () => void;
   actions?: ReactNode;
+  header?: ReactNode;
+  fixed?: boolean;
   footer?: ReactNode;
   backdrop?: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
 };
 
-export function Screen({ children, label, back = false, onBack, actions, footer, backdrop, refreshing = false, onRefresh }: ScreenProps) {
+export function Screen({ children, label, back = false, onBack, actions, header, fixed = false, footer, backdrop, refreshing = false, onRefresh }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const hasBar = back || label !== undefined || actions !== undefined;
-  const bottomInset = Math.max(insets.bottom, spacing.md);
 
   function goBack() {
     Keyboard.dismiss();
@@ -45,30 +46,50 @@ export function Screen({ children, label, back = false, onBack, actions, footer,
           <View style={styles.actions}>{actions}</View>
         </View>
       ) : null}
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.fill}>
-        <ScrollView
-          contentContainerStyle={[styles.content, { paddingBottom: footer === undefined ? bottomInset + spacing.xxl : spacing.xl }]}
-          keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-          showsVerticalScrollIndicator={false}
-          refreshControl={onRefresh === undefined ? undefined : <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.ink} />}
-        >
-          <View style={styles.body}>
-            {backdrop}
-            <View style={backdrop === undefined ? styles.plain : styles.sheet}>
-              <View style={styles.column}>{children}</View>
-            </View>
-          </View>
-        </ScrollView>
-        {footer !== undefined ? (
-          <View style={[styles.footer, { paddingBottom: bottomInset }]}>
-            <Hairline strong />
-            <View style={styles.footerInner}>{footer}</View>
-          </View>
-        ) : null}
-      </KeyboardAvoidingView>
+      {header !== undefined ? <View style={styles.header}>{header}</View> : null}
+      {fixed ? <View style={styles.fill}>{children}</View> : (
+        <ScrollingBody footer={footer} backdrop={backdrop} refreshing={refreshing} onRefresh={onRefresh}>{children}</ScrollingBody>
+      )}
     </View>
+  );
+}
+
+type ScrollingBodyProps = {
+  children: ReactNode;
+  footer: ReactNode | undefined;
+  backdrop: ReactNode | undefined;
+  refreshing: boolean;
+  onRefresh: (() => void) | undefined;
+};
+
+function ScrollingBody({ children, footer, backdrop, refreshing, onRefresh }: ScrollingBodyProps) {
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, spacing.md);
+
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.fill}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: footer === undefined ? bottomInset + spacing.xxl : spacing.xl }]}
+        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        showsVerticalScrollIndicator={false}
+        refreshControl={onRefresh === undefined ? undefined : <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.ink} />}
+      >
+        <View style={styles.body}>
+          {backdrop}
+          <View style={backdrop === undefined ? styles.plain : styles.sheet}>
+            <View style={styles.column}>{children}</View>
+          </View>
+        </View>
+      </ScrollView>
+      {footer !== undefined ? (
+        <View style={[styles.footer, { paddingBottom: bottomInset }]}>
+          <Hairline strong />
+          <View style={styles.footerInner}>{footer}</View>
+        </View>
+      ) : null}
+    </KeyboardAvoidingView>
   );
 }
 
@@ -76,6 +97,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
   fill: { flex: 1 },
   bar: { minHeight: 56, flexDirection: "row", alignItems: "center", paddingHorizontal: layout.margin, gap: spacing.md },
+  header: { alignItems: "center", paddingHorizontal: layout.margin, paddingBottom: spacing.md },
   back: { width: layout.tap, height: layout.tap, alignItems: "flex-start", justifyContent: "center" },
   barLabel: { flex: 1 },
   actions: { flexDirection: "row", alignItems: "center", gap: spacing.sm },

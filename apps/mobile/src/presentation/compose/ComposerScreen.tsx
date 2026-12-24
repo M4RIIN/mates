@@ -2,10 +2,13 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { isInvitationOpen, type CreateInvitationRequest, type FriendGroupDto } from "@mates/shared";
+import { placeOfEvent } from "@/domain/event/event-place";
+import { canPlanToday, describeSlot, slotWindow } from "@/domain/event/event-slot";
 import { buildInvitationPlaceInput } from "@/domain/invitation/place-input";
 import { buildTodayScheduledAtFromParts, getInvitationTimeError } from "@/domain/invitation/schedule";
 import { clampMinute, defaultMinute, formatMinute, isDayOver, minuteToParts } from "@/domain/invitation/clock-steps";
 import type { Place } from "@/domain/place/place";
+import { useEstablishmentEvent } from "@/presentation/hooks/useEstablishmentEvents";
 import { useFriendGroups, useFriends } from "@/presentation/hooks/useFriends";
 import { useInvitationClock } from "@/presentation/hooks/useInvitationClock";
 import { useActiveCreatedInvitation } from "@/presentation/hooks/useInvitations";
@@ -18,6 +21,7 @@ import { Txt } from "@/presentation/ui/Txt";
 import { spacing } from "@/shared/theme";
 import { AudienceSection, type AudienceMode } from "./AudienceSection";
 import { PublicSection } from "./PublicSection";
+import { EventSummary } from "./EventSummary";
 import { PlaceSection } from "./PlaceSection";
 import { TimeSection } from "./TimeSection";
 import { usePublishPlan } from "./usePublishPlan";
@@ -29,12 +33,14 @@ function plural(count: number, one: string, many: string) {
   return count > 1 ? many : one;
 }
 
-export function ComposerScreen() {
+export function ComposerScreen({ eventId }: { eventId?: string }) {
   const now = useInvitationClock();
   const friends = useFriends();
   const groups = useFriendGroups();
   const active = useActiveCreatedInvitation();
   const publish = usePublishPlan();
+  const eventQuery = useEstablishmentEvent(eventId);
+  const event = eventQuery.data ?? null;
   const [query, setQuery] = useState("");
   const [place, setPlace] = useState<Place | null>(null);
   const [minute, setMinute] = useState(() => defaultMinute(new Date()));
@@ -44,7 +50,8 @@ export function ComposerScreen() {
   const friendList = friends.data ?? [];
   const noFriends = friends.isSuccess && friendList.length === 0;
   const effectiveMode: AudienceMode = noFriends ? "link" : mode;
-  const timeMinute = clampMinute(minute, now);
+  const slot = event === null ? undefined : slotWindow(event);
+  const timeMinute = clampMinute(minute, now, slot);
   const parts = minuteToParts(timeMinute);
   const timeError = isDayOver(now) ? "Il n’y a plus de créneau aujourd’hui." : getInvitationTimeError(parts.hour, parts.minute, now);
   const placeName = (place?.name ?? query).trim();
@@ -54,6 +61,12 @@ export function ComposerScreen() {
   const existing = active.data != null && isInvitationOpen(active.data, now) ? active.data : null;
 
   useEffect(() => { setMinute(timeMinute); }, [timeMinute]);
+
+  useEffect(() => {
+    if (event === null) return;
+    setPlace(placeOfEvent(event));
+    setQuery(event.establishment.name);
+  }, [event]);
 
   const missing =
     placeName.length === 0 ? "Choisis un lieu." :
@@ -92,6 +105,27 @@ export function ComposerScreen() {
       ...(effectiveMode === "link" ? { shareOnly: true } : { friendUserIds: validIds }),
       ...(isPublic ? { isPublic: true } : {})
     };
+  }
+
+  if (eventId !== undefined && event === null) {
+    return (
+      <Screen back label="Proposer">
+        {eventQuery.isError
+          ? <Notice text="Cet événement n’a pas pu être chargé." actionLabel="Réessayer" onAction={() => { void eventQuery.refetch(); }} />
+          : <Txt variant="body" tone="soft">Chargement de l’événement…</Txt>}
+      </Screen>
+    );
+  }
+
+  if (event !== null && !canPlanToday(event, now)) {
+    return (
+      <Screen back label="Proposer">
+        <Gutter><Txt variant="headline" accessibilityRole="header">Pas aujourd’hui.</Txt></Gutter>
+        <Gutter>
+          <Txt variant="body" tone="soft">{`${event.title} a lieu ${describeSlot(event, now).toLowerCase()}. Les rendez-vous se créent le jour même.`}</Txt>
+        </Gutter>
+      </Screen>
+    );
   }
 
   if (existing !== null) {
@@ -138,8 +172,12 @@ export function ComposerScreen() {
       footer={footer}
       backdrop={placeMapBackdrop(place, mapHeight)}
     >
-      <Gutter label="01"><PlaceSection query={query} selected={place} onQueryChange={changeQuery} onSelect={selectPlace} onClear={clearPlace} /></Gutter>
-      <Gutter label="02"><TimeSection minute={timeMinute} now={now} onChange={setMinute} /></Gutter>
+      <Gutter label="01">
+        {event === null
+          ? <PlaceSection query={query} selected={place} onQueryChange={changeQuery} onSelect={selectPlace} onClear={clearPlace} />
+          : <EventSummary event={event} now={now} />}
+      </Gutter>
+      <Gutter label="02"><TimeSection minute={timeMinute} now={now} {...(slot === undefined ? {} : { slot })} onChange={setMinute} /></Gutter>
       <Gutter label="03">
         <AudienceSection
           mode={effectiveMode}

@@ -1,16 +1,13 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/presentation/ui/Button";
 import { Gutter } from "@/presentation/ui/Gutter";
 import { Hairline } from "@/presentation/ui/Hairline";
-import { Initial } from "@/presentation/ui/Initial";
 import { Notice } from "@/presentation/ui/Notice";
 import { Screen } from "@/presentation/ui/Screen";
-import { Tap } from "@/presentation/ui/Tap";
 import { Txt } from "@/presentation/ui/Txt";
-import { useAuthStore } from "@/infrastructure/storage/auth-store";
-import { useReceivedFriendRequests } from "@/presentation/hooks/useFriends";
+import { HomeActions } from "@/presentation/home/HomeActions";
 import { useInvitationClock } from "@/presentation/hooks/useInvitationClock";
 import { useCurrentPosition } from "@/presentation/hooks/useCurrentPosition";
 import { useCreatedInvitations, useNearbyInvitations, useReceivedInvitations } from "@/presentation/hooks/useInvitations";
@@ -32,9 +29,7 @@ function headlineFor(focus: Plan | null): string {
   return focus.state === "ongoing" ? "C’est maintenant." : "Tu y vas.";
 }
 
-export function TodayScreen() {
-  const me = useAuthStore((state) => state.user);
-  const requests = useReceivedFriendRequests();
+export function TodayScreen({ header }: { header: ReactNode }) {
   const received = useReceivedInvitations();
   const created = useCreatedInvitations();
   const now = useInvitationClock();
@@ -51,24 +46,12 @@ export function TodayScreen() {
   const settled = !loading && !failed;
   const organizing = open.find((plan) => plan.role === "organizer") ?? null;
   const waiting = open.filter((plan) => plan.needsAnswer && plan.id !== focus?.id).length;
-  const friendRequests = requests.data?.length ?? 0;
 
   function refresh() {
     void received.refetch();
     void created.refetch();
     void nearby.refetch();
   }
-
-  const actions = (
-    <>
-      <Tap accessibilityRole="button" accessibilityLabel={friendRequests > 0 ? `Amis, ${friendRequests} demandes` : "Amis"} onPress={() => router.push("/people")} style={styles.action}>
-        {(pressed) => <Txt variant="label" tone={pressed ? "soft" : "ink"}>{friendRequests > 0 ? `Amis +${friendRequests}` : "Amis"}</Txt>}
-      </Tap>
-      <Tap accessibilityRole="button" accessibilityLabel="Mon profil" onPress={() => router.push("/me")}>
-        {() => <Initial name={me?.pseudo ?? "?"} size={36} filled />}
-      </Tap>
-    </>
-  );
 
   const dock = organizing !== null ? (
     <View style={styles.dock}>
@@ -80,7 +63,7 @@ export function TodayScreen() {
   );
 
   return (
-    <Screen label="Mates" actions={actions} footer={dock} refreshing={received.isRefetching || created.isRefetching} onRefresh={refresh}>
+    <Screen label="Mates" actions={<HomeActions />} header={header} footer={dock} refreshing={received.isRefetching || created.isRefetching} onRefresh={refresh}>
       <Gutter label={todayLabel(now)}>
         <Txt variant="headline" accessibilityRole="header">{loading ? "…" : headlineFor(focus)}</Txt>
       </Gutter>
@@ -119,7 +102,6 @@ export function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  action: { minHeight: 44, justifyContent: "center", paddingHorizontal: spacing.xs },
   list: { gap: spacing.sm },
   dock: { gap: spacing.sm }
 });
