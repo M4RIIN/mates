@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { HomeActions } from "@/presentation/home/HomeActions";
 import { useCurrentPosition } from "@/presentation/hooks/useCurrentPosition";
 import { useNearbyEvents } from "@/presentation/hooks/useEstablishmentEvents";
+import { getErrorMessage } from "@/presentation/hooks/useErrorMessage";
 import { useInvitationClock } from "@/presentation/hooks/useInvitationClock";
 import { Hairline } from "@/presentation/ui/Hairline";
 import { Notice } from "@/presentation/ui/Notice";
@@ -47,7 +48,7 @@ export function EventsScreen({ header }: { header: ReactNode }) {
       <Hairline strong />
       <View style={[styles.list, { flex: listWeight }]}>
         {events.isError ? (
-          <View style={styles.message}><Notice text="Les événements n’ont pas pu être chargés." actionLabel="Réessayer" onAction={() => { void events.refetch(); }} /></View>
+          <View style={styles.message}><Notice text={`Les événements n’ont pas pu être chargés : ${getErrorMessage(events.error)}`} actionLabel="Réessayer" onAction={() => { void events.refetch(); }} /></View>
         ) : events.isSuccess && list.length === 0 ? (
           <View style={styles.message}><Txt variant="body" tone="soft">Aucun événement près de toi pour le moment.</Txt></View>
         ) : (
