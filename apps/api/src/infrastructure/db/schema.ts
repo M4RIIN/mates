@@ -129,6 +129,7 @@ export const establishments = pgTable("establishments", {
   active: boolean("active").notNull().default(true),
   priority: integer("priority").notNull().default(0),
   featuredRadiusKm: doublePrecision("featured_radius_km").notNull().default(10),
+  photoUrl: text("photo_url"),
   identityKey: text("identity_key").generatedAlwaysAs(sql`public.mates_establishment_key(name, address, latitude, longitude)`),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
 }, (table) => ({
@@ -141,6 +142,21 @@ export const establishments = pgTable("establishments", {
   validCoordinates: check("establishments_coordinates", sql`(${table.latitude} IS NULL AND ${table.longitude} IS NULL) OR (${table.latitude} IS NOT NULL AND ${table.longitude} IS NOT NULL AND ${table.latitude} BETWEEN -90 AND 90 AND ${table.longitude} BETWEEN -180 AND 180)`),
   validRadius: check("establishments_radius", sql`${table.featuredRadiusKm} > 0 AND ${table.featuredRadiusKm} < 'Infinity'::float8`),
   featuredCoordinates: check("establishments_featured_coordinates", sql`${table.listingStatus} <> 'featured' OR (${table.latitude} IS NOT NULL AND ${table.longitude} IS NOT NULL)`)
+}));
+
+export const establishmentEvents = pgTable("establishment_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  establishmentId: uuid("establishment_id").notNull().references(() => establishments.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+  endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => ({
+  endsIdx: index("establishment_events_ends_idx").on(table.endsAt),
+  validTitle: check("establishment_events_title", sql`char_length(btrim(${table.title})) BETWEEN 1 AND 120`),
+  validDescription: check("establishment_events_description", sql`char_length(${table.description}) <= 600`),
+  validSlot: check("establishment_events_slot", sql`${table.endsAt} > ${table.startsAt}`)
 }));
 
 export const establishmentExternalRefs = pgTable("establishment_external_refs", {

@@ -319,6 +319,34 @@ export const nearbyInvitationSchema = z.object({
 export type NearbyInvitationDto = z.infer<typeof nearbyInvitationSchema>;
 export const nearbyInvitationListSchema = z.array(nearbyInvitationSchema);
 
+export const nearbyEventsRadiusKm = 50;
+
+export const nearbyEventsQuerySchema = z.object({
+  latitude: z.coerce.number().finite().min(-90).max(90).optional(),
+  longitude: z.coerce.number().finite().min(-180).max(180).optional()
+}).refine((value) => (value.latitude === undefined) === (value.longitude === undefined), {
+  message: "latitude et longitude vont ensemble.", path: ["longitude"]
+});
+
+export const establishmentEventSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string(),
+  description: z.string(),
+  startsAt: isoDateTimeSchema,
+  endsAt: isoDateTimeSchema,
+  distanceKm: z.number().min(0).nullable(),
+  establishment: z.object({
+    id: z.string().uuid(),
+    name: z.string(),
+    address: z.string().nullable(),
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    photoUrl: z.string().url().nullable()
+  })
+});
+export type EstablishmentEventDto = z.infer<typeof establishmentEventSchema>;
+export const establishmentEventListSchema = z.array(establishmentEventSchema);
+
 export const userSearchQuerySchema = z.object({
   tag: publicTagSchema
 });

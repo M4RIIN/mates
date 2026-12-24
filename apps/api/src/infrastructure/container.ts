@@ -59,6 +59,8 @@ import type { SendInvitationToFriendsUseCase } from "../application/use-cases/se
 import { SendInvitationToFriendsUseCase as SendInvitationToFriends } from "../application/use-cases/send-invitation-to-friends.use-case.js";
 import type { TrackInvitationAuditEventUseCase } from "../application/use-cases/track-invitation-audit-event.use-case.js";
 import { TrackInvitationAuditEventUseCase as TrackInvitationAuditEvent } from "../application/use-cases/track-invitation-audit-event.use-case.js";
+import { GetEstablishmentEventUseCase } from "../application/use-cases/get-establishment-event.use-case.js";
+import { ListNearbyEventsUseCase } from "../application/use-cases/list-nearby-events.use-case.js";
 import type { PlaceSearchPort } from "../application/ports/place-search-port.js";
 import type { TokenService } from "../application/ports/token-service.js";
 import type { GoogleIdentityVerifier } from "../application/ports/google-identity-verifier.js";
@@ -74,6 +76,7 @@ import { InMemoryRealtimeGateway } from "./realtime/in-memory-realtime.gateway.j
 import { PostgresFriendGroupRepository } from "./repositories/postgres-friend-group.repository.js";
 import { PostgresFriendshipRepository } from "./repositories/postgres-friendship.repository.js";
 import { PostgresEstablishmentRepository } from "./repositories/postgres-establishment.repository.js";
+import { PostgresEstablishmentEventRepository } from "./repositories/postgres-establishment-event.repository.js";
 import { PostgresInvitationRepository } from "./repositories/postgres-invitation.repository.js";
 import { PostgresPushTokenRepository } from "./repositories/postgres-push-token.repository.js";
 import { PostgresUserRepository } from "./repositories/postgres-user.repository.js";
@@ -113,6 +116,8 @@ export type AppUseCases = {
   listCreatedInvitations: ListCreatedInvitationsUseCase;
   registerPushToken: RegisterPushTokenUseCase;
   searchPlaces: SearchPlacesUseCase;
+  listNearbyEvents: ListNearbyEventsUseCase;
+  getEstablishmentEvent: GetEstablishmentEventUseCase;
 };
 
 export type AuthConfig = {
@@ -207,6 +212,7 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
   const friendGroups = new PostgresFriendGroupRepository(db);
   const invitations = new PostgresInvitationRepository(db);
   const pushTokens = new PostgresPushTokenRepository(db);
+  const establishmentEvents = new PostgresEstablishmentEventRepository(db);
   const placeSearch = createPlaceSearchAdapter(env);
   const passwordHasher = new BcryptPasswordHasher();
   const tokenService = new JoseTokenService(
@@ -288,7 +294,9 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
       listReceivedInvitations: new ListReceivedInvitations(invitations),
       listCreatedInvitations: new ListCreatedInvitations(invitations),
       registerPushToken: new RegisterPushToken(pushTokens),
-      searchPlaces: new SearchPlaces(placeSearch, new PostgresEstablishmentRepository(db))
+      searchPlaces: new SearchPlaces(placeSearch, new PostgresEstablishmentRepository(db)),
+      listNearbyEvents: new ListNearbyEventsUseCase(establishmentEvents),
+      getEstablishmentEvent: new GetEstablishmentEventUseCase(establishmentEvents)
     }
   };
 }

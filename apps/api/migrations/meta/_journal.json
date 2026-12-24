@@ -92,6 +92,20 @@
       "when": 1797884109718,
       "tag": "0012_public_invitations",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798070400000,
+      "tag": "0013_establishment_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798070401000,
+      "tag": "0014_demo_establishment_events",
+      "breakpoints": true
     }
   ]
 }
