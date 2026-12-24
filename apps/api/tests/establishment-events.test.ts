@@ -38,6 +38,15 @@ describe("événements des établissements", () => {
     expect(events[0]?.distanceKm).toBeLessThan(events[1]?.distanceKm ?? 0);
   });
 
+  it("montre les événements les plus proches même quand aucun n'est dans le rayon", async () => {
+    const list = new ListNearbyEventsUseCase(repositoryOf([inLyon, nearParis]));
+
+    const events = await list.execute({ latitude: 37.33, longitude: -122.03, now });
+
+    expect(events).toHaveLength(2);
+    expect(events[0]?.distanceKm).toBeGreaterThan(5000);
+  });
+
   it("liste tout sans distance quand la position est inconnue", async () => {
     const list = new ListNearbyEventsUseCase(repositoryOf([nearParis, inLyon]));
 
