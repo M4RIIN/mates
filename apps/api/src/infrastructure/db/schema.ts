@@ -281,3 +281,26 @@ export const invitationGuestResponses = pgTable("invitation_guest_responses", {
   guestUnique: uniqueIndex("invitation_guest_responses_identity_idx").on(table.invitationId, table.guestKeyHash),
   validStatus: check("invitation_guest_responses_status", sql`${table.responseStatus} IN ('yes', 'no')`)
 }));
+
+export const backofficeAccounts = pgTable("backoffice_accounts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  login: text("login").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  role: text("role").notNull(),
+  status: text("status").notNull().default("pending"),
+  businessName: text("business_name"),
+  address: text("address"),
+  latitude: doublePrecision("latitude"),
+  longitude: doublePrecision("longitude"),
+  photoUrl: text("photo_url"),
+  establishmentId: uuid("establishment_id").references(() => establishments.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true })
+}, (table) => ({
+  loginUnique: uniqueIndex("backoffice_accounts_login_unique_idx").on(sql`lower(${table.login})`),
+  statusIdx: index("backoffice_accounts_status_idx").on(table.role, table.status),
+  validRole: check("backoffice_accounts_role", sql`${table.role} IN ('admin', 'establishment')`),
+  validStatus: check("backoffice_accounts_status", sql`${table.status} IN ('pending', 'approved', 'rejected')`),
+  adminApproved: check("backoffice_accounts_admin_approved", sql`${table.role} <> 'admin' OR ${table.status} = 'approved'`),
+  establishmentProfile: check("backoffice_accounts_establishment_profile", sql`${table.role} <> 'establishment' OR (${table.businessName} IS NOT NULL AND ${table.address} IS NOT NULL AND ${table.latitude} IS NOT NULL AND ${table.longitude} IS NOT NULL)`)
+}));
