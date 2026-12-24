@@ -23,10 +23,11 @@ export class ListNearbyEventsUseCase {
     }
 
     const here = { latitude: input.latitude, longitude: input.longitude };
-    return records
+    const byDistance = records
       .map((record) => ({ record, distance: distanceKm(here, record.establishment) }))
-      .filter(({ distance }) => distance <= nearbyEventsRadiusKm)
-      .sort((first, second) => first.distance - second.distance)
-      .map(({ record, distance }) => serializeEstablishmentEvent(record, roundedToTenth(distance)));
+      .sort((first, second) => first.distance - second.distance);
+    const withinRadius = byDistance.filter(({ distance }) => distance <= nearbyEventsRadiusKm);
+    const shown = withinRadius.length > 0 ? withinRadius : byDistance;
+    return shown.map(({ record, distance }) => serializeEstablishmentEvent(record, roundedToTenth(distance)));
   }
 }
