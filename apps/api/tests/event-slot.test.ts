@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canPlanToday, describeDistance, formatDistanceTag, slotWindow } from "../../mobile/src/domain/event/event-slot.js";
+import { canPlanToday, describeCountdown, describeDistance, formatDistanceTag, planningOpensAt, slotWindow } from "../../mobile/src/domain/event/event-slot.js";
 import { placeOfEvent } from "../../mobile/src/domain/event/event-place.js";
 import { clampMinute, earliestMinute, isMinuteAllowed, shiftMinute } from "../../mobile/src/domain/invitation/clock-steps.js";
 
@@ -36,6 +36,16 @@ describe("créneau d'un événement", () => {
     expect(formatDistanceTag(2.6)).toBe("2,6 km");
     expect(formatDistanceTag(92.84)).toBe("92,84 km");
     expect(formatDistanceTag(8912.3)).toBe("8912 km");
+  });
+
+  it("décompte jusqu'à l'ouverture des rendez-vous, minuit le jour de l'événement", () => {
+    const opensAt = planningOpensAt({ startsAt: new Date(2026, 11, 26, 19).toISOString() });
+
+    expect(opensAt).toEqual(new Date(2026, 11, 26));
+    expect(describeCountdown(opensAt, new Date(2026, 11, 24, 18, 47, 30))).toBe("1 j 05 h 12 min 30 s");
+    expect(describeCountdown(opensAt, new Date(2026, 11, 25, 21, 0, 0))).toBe("3 h 00 min 00 s");
+    expect(describeCountdown(opensAt, new Date(2026, 11, 25, 23, 59, 30))).toBe("00 min 30 s");
+    expect(describeCountdown(opensAt, new Date(2026, 11, 27))).toBe("00 min 00 s");
   });
 
   it("transforme l'établissement en lieu rattaché au catalogue", () => {

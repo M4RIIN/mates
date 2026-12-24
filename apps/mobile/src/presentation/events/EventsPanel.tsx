@@ -27,13 +27,14 @@ export function EventsPanel({ containerHeight, collapsedTop, expanded, onToggle,
   }, [expanded, progress, reduceMotion]);
 
   function press() {
-    if (!reduceMotion) nudge.value = withSequence(withTiming(nudgeDistance, { duration: 90 }), withSpring(0, motion.spring));
+    const towardsTravel = expanded ? nudgeDistance : -nudgeDistance;
+    if (!reduceMotion) nudge.value = withSequence(withTiming(towardsTravel, { duration: 90 }), withSpring(0, motion.spring));
     onToggle();
   }
 
   const panelStyle = useAnimatedStyle(() => ({ top: interpolate(progress.value, [0, 1], [collapsedTop, 0]) }));
   const arrowStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: nudge.value }, { rotate: `${interpolate(progress.value, [0, 1], [0, 180])}deg` }]
+    transform: [{ translateY: nudge.value }, { rotate: `${interpolate(progress.value, [0, 1], [180, 0])}deg` }]
   }));
 
   return (

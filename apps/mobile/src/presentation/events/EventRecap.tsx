@@ -6,6 +6,7 @@ import { Button } from "@/presentation/ui/Button";
 import { Tap } from "@/presentation/ui/Tap";
 import { Txt } from "@/presentation/ui/Txt";
 import { colors, layout, radii, spacing } from "@/shared/theme";
+import { CountdownButton } from "./CountdownButton";
 import { EventPhoto } from "./EventPhoto";
 
 const photoSize = 64;
@@ -13,13 +14,8 @@ const shadowOffset = 4;
 
 type EventRecapProps = { event: EstablishmentEventDto; now: Date; onClose: () => void; onPlan: () => void };
 
-function planningHint(event: EstablishmentEventDto, now: Date): string | null {
-  return canPlanToday(event, now) ? null : "Rendez-vous possible le jour de l’événement.";
-}
-
 export function EventRecap({ event, now, onClose, onPlan }: EventRecapProps) {
   const distance = describeDistance(event.distanceKm);
-  const hint = planningHint(event, now);
 
   return (
     <View style={styles.anchor} accessibilityViewIsModal={false}>
@@ -28,9 +24,9 @@ export function EventRecap({ event, now, onClose, onPlan }: EventRecapProps) {
         <View style={styles.head}>
           <EventPhoto url={event.establishment.photoUrl} name={event.establishment.name} size={photoSize} />
           <View style={styles.headText}>
-            <Txt variant="label" tone="soft" numberOfLines={2}>{[describeSlot(event, now), distance].filter((part) => part !== null).join(" · ")}</Txt>
-            <Txt variant="title" numberOfLines={2}>{event.title}</Txt>
-            <Txt variant="caption" tone="soft" numberOfLines={2}>
+            <Txt variant="label" tone="soft">{[describeSlot(event, now), distance].filter((part) => part !== null).join(" · ")}</Txt>
+            <Txt variant="title">{event.title}</Txt>
+            <Txt variant="caption" tone="soft">
               {[event.establishment.name, event.establishment.address].filter((part) => part !== null).join(" · ")}
             </Txt>
           </View>
@@ -38,9 +34,10 @@ export function EventRecap({ event, now, onClose, onPlan }: EventRecapProps) {
             {(pressed) => <X size={22} color={pressed ? colors.inkSoft : colors.ink} strokeWidth={2.6} />}
           </Tap>
         </View>
-        <Txt variant="caption" numberOfLines={2}>{event.description}</Txt>
-        {hint !== null ? <Txt variant="caption" tone="soft">{hint}</Txt> : null}
-        <Button label="Proposer un rendez-vous" compact disabled={hint !== null} onPress={onPlan} />
+        <Txt variant="caption">{event.description}</Txt>
+        {canPlanToday(event, now)
+          ? <Button label="Proposer un rendez-vous" compact onPress={onPlan} />
+          : <CountdownButton event={event} />}
       </View>
     </View>
   );
