@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import type { EstablishmentEventDto } from "@mates/shared";
+import { formatDistanceTag } from "@/domain/event/event-slot";
 import { Tap } from "@/presentation/ui/Tap";
 import { Txt } from "@/presentation/ui/Txt";
 import { colors, radii, spacing } from "@/shared/theme";
@@ -10,6 +11,8 @@ const photoSize = 56;
 type EventCellProps = { event: EstablishmentEventDto; selected: boolean; onPress: () => void };
 
 export function EventCell({ event, selected, onPress }: EventCellProps) {
+  const distanceTag = formatDistanceTag(event.distanceKm);
+
   return (
     <Tap
       accessibilityRole="button"
@@ -21,7 +24,14 @@ export function EventCell({ event, selected, onPress }: EventCellProps) {
     >
       {(pressed) => (
         <View style={[styles.cell, selected && styles.selected, pressed && styles.pressed]}>
-          <EventPhoto url={event.establishment.photoUrl} name={event.establishment.name} size={photoSize} />
+          <View style={styles.visual}>
+            <EventPhoto url={event.establishment.photoUrl} name={event.establishment.name} size={photoSize} />
+            {distanceTag !== null ? (
+              <View style={styles.distanceTag} accessible accessibilityLabel={`À ${distanceTag}`}>
+                <Txt variant="label" tone="inverse" numberOfLines={1} adjustsFontSizeToFit style={styles.distanceText}>{distanceTag}</Txt>
+              </View>
+            ) : null}
+          </View>
           <View style={styles.text}>
             <Txt variant="bodyStrong" numberOfLines={2} style={styles.title}>{event.title}</Txt>
             <Txt variant="caption" tone="soft" numberOfLines={3} style={styles.description}>{event.description}</Txt>
@@ -37,6 +47,9 @@ const styles = StyleSheet.create({
   cell: { flex: 1, flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, padding: spacing.sm, borderWidth: 2, borderColor: colors.line, borderRadius: radii.control, backgroundColor: colors.paperRaised },
   selected: { borderColor: colors.ink },
   pressed: { backgroundColor: colors.line },
+  visual: { width: photoSize, gap: spacing.xs },
+  distanceTag: { width: photoSize, paddingVertical: 2, paddingHorizontal: spacing.xs, alignItems: "center", backgroundColor: colors.ink, borderRadius: radii.control },
+  distanceText: { fontSize: 11, lineHeight: 14, letterSpacing: 0.3 },
   text: { flex: 1, gap: 2 },
   title: { fontSize: 14, lineHeight: 17 },
   description: { fontSize: 12, lineHeight: 15 }
