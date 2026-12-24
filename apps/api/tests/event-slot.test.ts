@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canPlanToday, describeDistance, slotWindow } from "../../mobile/src/domain/event/event-slot.js";
+import { canPlanToday, describeDistance, formatDistanceTag, slotWindow } from "../../mobile/src/domain/event/event-slot.js";
 import { placeOfEvent } from "../../mobile/src/domain/event/event-place.js";
 import { clampMinute, earliestMinute, isMinuteAllowed, shiftMinute } from "../../mobile/src/domain/invitation/clock-steps.js";
 
@@ -28,6 +28,14 @@ describe("créneau d'un événement", () => {
   it("décrit la distance", () => {
     expect(describeDistance(null)).toBeNull();
     expect(describeDistance(0.4)).toBe("à moins d’1 km");
+  });
+
+  it("formate l'étiquette de distance en km", () => {
+    expect(formatDistanceTag(null)).toBeNull();
+    expect(formatDistanceTag(0.4)).toBe("< 1 km");
+    expect(formatDistanceTag(2.6)).toBe("2,6 km");
+    expect(formatDistanceTag(92.84)).toBe("92,84 km");
+    expect(formatDistanceTag(8912.3)).toBe("8912 km");
   });
 
   it("transforme l'établissement en lieu rattaché au catalogue", () => {

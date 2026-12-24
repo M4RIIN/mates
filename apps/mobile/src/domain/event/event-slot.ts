@@ -50,3 +50,9 @@ export function describeDistance(distanceKm: number | null): string | null {
   if (distanceKm === null) return null;
   return distanceKm < 1 ? "à moins d’1 km" : `à ${distanceKm.toLocaleString("fr-FR")} km`;
 }
+
+export function formatDistanceTag(distanceKm: number | null): string | null {
+  if (distanceKm === null) return null;
+  if (distanceKm < 1) return "< 1 km";
+  return `${distanceKm >= 100 ? Math.round(distanceKm) : distanceKm} km`.replace(".", ",");
+}
