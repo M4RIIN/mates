@@ -10,6 +10,9 @@ const pinTailSize = 7;
 const fitPadding = 48;
 const selectedZoom = 15;
 const stackedPinSpacing = 52;
+const clusterSize = 38;
+const clusterRadius = 50;
+const unclusterZoom = 17;
 const recapShareOfMap = 0.4;
 
 function embeddable(value: unknown): string {
@@ -29,6 +32,9 @@ const pageStyles = `
     border-top-color: ${colors.ink}; border-bottom-width: 0; }
   .pin.selected { background: ${colors.paperRaised}; color: ${colors.ink}; border-color: ${colors.ink}; transform: scale(1.18); }
   .pin.selected::after { border-top-color: ${colors.ink}; }
+  .cluster { box-sizing: border-box; min-width: ${clusterSize}px; height: ${clusterSize}px; padding: 0 8px; display: flex; align-items: center; justify-content: center;
+    background: ${colors.paperRaised}; color: ${colors.ink}; border: 3px solid ${colors.ink}; box-shadow: 0 2px 0 rgba(10, 10, 10, 0.25);
+    font: 700 14px/1 ui-monospace, Menlo, monospace; cursor: pointer; }
   .here { width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; background: ${colors.paperRaised}; border: 4px solid ${colors.ink}; }
   @media (prefers-reduced-motion: reduce) { .pin { transition: none; } }
 `;
@@ -40,7 +46,8 @@ const pageScript = `
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
   L.control.attribution({ prefix: false, position: 'topright' }).addAttribution('&copy; OpenStreetMap').addTo(map);
 
-  const markers = new Map();
+  const entries = new Map();
+  const layer = L.layerGroup().addTo(map);
   let selectedId = null;
 
   const points = pins.map((pin) => [pin.latitude, pin.longitude]).concat(here ? [[here.latitude, here.longitude]] : []);
@@ -55,22 +62,23 @@ const pageScript = `
   }
 
   function render(id) {
-    const entry = markers.get(id);
+    const entry = entries.get(id);
     if (!entry) return;
     entry.element.classList.toggle('selected', id === selectedId);
-    entry.marker.setZIndexOffset(id === selectedId ? 1000 : 0);
+    if (entry.marker) entry.marker.setZIndexOffset(id === selectedId ? 1000 : 0);
   }
 
   function select(id, announce) {
     const previous = selectedId;
     selectedId = id;
     if (previous !== null) render(previous);
+    refreshPins();
     if (id !== null) {
-      const entry = markers.get(id);
+      const entry = entries.get(id);
       if (entry) {
         render(id);
         const zoom = Math.max(map.getZoom(), ${selectedZoom});
-        const lowered = map.project(entry.marker.getLatLng(), zoom).add([0, map.getSize().y * ${recapShareOfMap} / 2]);
+        const lowered = map.project(L.latLng(entry.pin.latitude, entry.pin.longitude), zoom).add([0, map.getSize().y * ${recapShareOfMap} / 2]);
         map.flyTo(map.unproject(lowered, zoom), zoom, { duration: 0.4 });
       }
     }
@@ -85,15 +93,69 @@ const pageScript = `
   for (const pin of pins) {
     const rank = placeSeen.get(placeKey(pin)) || 0;
     placeSeen.set(placeKey(pin), rank + 1);
-    const shiftX = (rank - (placeCounts.get(placeKey(pin)) - 1) / 2) * ${stackedPinSpacing};
     const element = document.createElement('div');
     element.className = 'pin';
     element.textContent = pin.label;
-    const icon = L.divIcon({ className: '', html: element, iconSize: [44, ${pinHeight}], iconAnchor: [22 - shiftX, ${pinHeight + pinTailSize + 3}] });
-    const marker = L.marker([pin.latitude, pin.longitude], { icon, keyboard: false }).addTo(map);
-    marker.on('click', (event) => { L.DomEvent.stopPropagation(event); select(pin.id, true); });
-    markers.set(pin.id, { marker, element });
+    const spread = (rank - (placeCounts.get(placeKey(pin)) - 1) / 2) * ${stackedPinSpacing};
+    entries.set(pin.id, { pin, element, spread, marker: null });
   }
+
+  function groupNearbyPins(zoom) {
+    const groups = [];
+    for (const entry of entries.values()) {
+      const point = map.project([entry.pin.latitude, entry.pin.longitude], zoom);
+      const group = entry.pin.id === selectedId ? null : groups.find((candidate) => !candidate.pinned && candidate.center.distanceTo(point) < ${clusterRadius});
+      if (group) {
+        group.members.push(entry);
+        const count = group.members.length;
+        group.center = L.point(group.center.x + (point.x - group.center.x) / count, group.center.y + (point.y - group.center.y) / count);
+      } else {
+        groups.push({ members: [entry], center: point, pinned: entry.pin.id === selectedId });
+      }
+    }
+    return groups;
+  }
+
+  function addSinglePin(entry, spread) {
+    const icon = L.divIcon({ className: '', html: entry.element, iconSize: [44, ${pinHeight}], iconAnchor: [22 - spread, ${pinHeight + pinTailSize + 3}] });
+    entry.marker = L.marker([entry.pin.latitude, entry.pin.longitude], { icon, keyboard: false, zIndexOffset: entry.pin.id === selectedId ? 1000 : 0 }).addTo(layer);
+    entry.marker.on('click', (event) => { L.DomEvent.stopPropagation(event); select(entry.pin.id, true); });
+  }
+
+  function expandCluster(members) {
+    const bounds = L.latLngBounds(members.map((entry) => [entry.pin.latitude, entry.pin.longitude]));
+    const fitting = map.getBoundsZoom(bounds, false, L.point(${fitPadding * 2}, ${fitPadding * 2}));
+    const zoom = Math.min(${unclusterZoom}, Math.max(fitting, map.getZoom() + 1));
+    map.flyTo(bounds.getCenter(), zoom, { duration: 0.4 });
+  }
+
+  function addCluster(group) {
+    const element = document.createElement('div');
+    element.className = 'cluster';
+    element.textContent = String(group.members.length);
+    const center = map.unproject(group.center, map.getZoom());
+    const icon = L.divIcon({ className: '', html: element, iconSize: [${clusterSize}, ${clusterSize}], iconAnchor: [${clusterSize / 2}, ${clusterSize / 2}] });
+    const marker = L.marker(center, { icon, keyboard: false }).addTo(layer);
+    marker.on('click', (event) => { L.DomEvent.stopPropagation(event); expandCluster(group.members); });
+  }
+
+  function refreshPins() {
+    layer.clearLayers();
+    for (const entry of entries.values()) entry.marker = null;
+    const zoom = map.getZoom();
+    if (zoom >= ${unclusterZoom}) {
+      for (const entry of entries.values()) addSinglePin(entry, entry.spread);
+    } else {
+      for (const group of groupNearbyPins(zoom)) {
+        if (group.members.length === 1) addSinglePin(group.members[0], 0);
+        else addCluster(group);
+      }
+    }
+    if (selectedId !== null) render(selectedId);
+  }
+
+  map.on('zoomend', refreshPins);
+  refreshPins();
   if (here) L.marker([here.latitude, here.longitude], { icon: L.divIcon({ className: '', html: '<div class="here"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }), interactive: false }).addTo(map);
 
   map.on('click', () => { if (selectedId !== null) select(null, true); });
