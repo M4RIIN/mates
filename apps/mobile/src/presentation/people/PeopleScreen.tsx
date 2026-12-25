@@ -23,8 +23,6 @@ export function PeopleScreen() {
 
   return (
     <Screen back label="Amis">
-      <Gutter><Txt variant="headline" accessibilityRole="header">{friends.isLoading ? "…" : `${friendList.length} ${friendList.length > 1 ? "amis" : "ami"}.`}</Txt></Gutter>
-
       {incoming.length > 0 ? (
         <Gutter label="Demandes">
           <View>

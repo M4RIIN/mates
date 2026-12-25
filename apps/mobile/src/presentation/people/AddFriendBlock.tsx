@@ -33,7 +33,7 @@ export function AddFriendBlock() {
 
   return (
     <View style={styles.stack}>
-      <Field label="Ajouter par identifiant" value={publicTag} onChangeText={(value) => { setPublicTag(value); setSentTo(null); }} placeholder="pseudo#7647" autoCapitalize="none" autoCorrect={false} />
+      <Field label="Identifiant" value={publicTag} onChangeText={(value) => { setPublicTag(value); setSentTo(null); }} placeholder="pseudo#7647" autoCapitalize="none" autoCorrect={false} />
       {search.data ? (
         <View style={styles.found}>
           <Initial name={search.data.pseudo} size={40} />
