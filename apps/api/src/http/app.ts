@@ -18,6 +18,7 @@ import { registerPhotoRoutes } from "./routes/photo-routes.js";
 import { registerPlaceRoutes } from "./routes/place-routes.js";
 import { registerUserRoutes } from "./routes/user-routes.js";
 import { registerProfilePageRoutes } from "./routes/profile-page-routes.js";
+import { isLandingServed, registerLandingRoutes } from "./routes/landing-routes.js";
 import { registerWebAppRoutes } from "./routes/web-app-routes.js";
 import type { AppBindings } from "./types.js";
 
@@ -73,6 +74,7 @@ export function createHttpApp(container: AppContainer): Hono<AppBindings> {
   registerProfilePageRoutes(app, container);
   registerSharedInvitationRoutes(app, container);
   registerWebAppRoutes(app);
+  if (isLandingServed(process.env)) registerLandingRoutes(app);
   registerFriendRoutes(app, container);
   registerPlaceRoutes(app, container);
   registerEventRoutes(app, container);
