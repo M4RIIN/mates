@@ -3,7 +3,7 @@ import { X } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 import type { EstablishmentEventDto } from "@mates/shared";
 import { describeSeats, hasLimitedSeats, seatsLeft } from "@/domain/event/event-seats";
-import { canPlanToday, describeDistance, describeSlot, isSlotOver } from "@/domain/event/event-slot";
+import { describeDistance, describeSlot, isSlotOver } from "@/domain/event/event-slot";
 import { getErrorMessage } from "@/presentation/hooks/useErrorMessage";
 import { useReserveSeat } from "@/presentation/hooks/useEventSeat";
 import { Button } from "@/presentation/ui/Button";
@@ -11,7 +11,6 @@ import { Notice } from "@/presentation/ui/Notice";
 import { Tap } from "@/presentation/ui/Tap";
 import { Txt } from "@/presentation/ui/Txt";
 import { colors, layout, radii, spacing } from "@/shared/theme";
-import { CountdownButton } from "./CountdownButton";
 import { EventPhoto } from "./EventPhoto";
 
 const photoSize = 64;
@@ -43,9 +42,7 @@ export function EventRecap({ event, now, onClose, onPlan }: EventRecapProps) {
         </View>
         <Txt variant="caption">{event.description}</Txt>
         {reserve.isError ? <Notice text={getErrorMessage(reserve.error)} /> : null}
-        {canPlanToday(event, now)
-          ? <Button label="Proposer un rendez-vous" compact onPress={onPlan} />
-          : <CountdownButton event={event} />}
+        {isSlotOver(event, now) ? null : <Button label="Proposer un rendez-vous" compact onPress={onPlan} />}
         {hasLimitedSeats(event) && !isSlotOver(event, now) ? (
           event.myReservation !== null
             ? <Button label="Voir ma place" variant="outline" compact onPress={() => router.push({ pathname: "/ticket/[eventId]", params: { eventId: event.id } })} />

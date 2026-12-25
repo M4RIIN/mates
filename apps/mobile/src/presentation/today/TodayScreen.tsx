@@ -12,7 +12,6 @@ import { useInvitationClock } from "@/presentation/hooks/useInvitationClock";
 import { useCurrentPosition } from "@/presentation/hooks/useCurrentPosition";
 import { useCreatedInvitations, useNearbyInvitations, useReceivedInvitations } from "@/presentation/hooks/useInvitations";
 import { buildPlans, openPlans, pastPlans, pickFocus, type Plan } from "@/presentation/plan/planModel";
-import { formatTime } from "@/shared/date-format";
 import { spacing } from "@/shared/theme";
 import { FocusPlan } from "./FocusPlan";
 import { NearbyPlans } from "./NearbyPlans";
@@ -44,7 +43,6 @@ export function TodayScreen({ header }: { header: ReactNode }) {
   const loading = received.isLoading || created.isLoading;
   const failed = received.isError || created.isError;
   const settled = !loading && !failed;
-  const organizing = open.find((plan) => plan.role === "organizer") ?? null;
   const waiting = open.filter((plan) => plan.needsAnswer && plan.id !== focus?.id).length;
 
   function refresh() {
@@ -53,14 +51,7 @@ export function TodayScreen({ header }: { header: ReactNode }) {
     void nearby.refetch();
   }
 
-  const dock = organizing !== null ? (
-    <View style={styles.dock}>
-      <Txt variant="caption" tone="soft">Une seule sortie à la fois : ton plan de {formatTime(organizing.scheduledAt)} est ouvert.</Txt>
-      <Button label="Ouvrir mon plan" onPress={() => router.push({ pathname: "/plan/[id]", params: { id: organizing.id } })} />
-    </View>
-  ) : (
-    <Button label="Proposer une sortie" onPress={() => router.push("/propose")} />
-  );
+  const dock = <Button label="Proposer une sortie" onPress={() => router.push("/propose")} />;
 
   return (
     <Screen label="Mates" actions={<HomeActions />} header={header} footer={dock} refreshing={received.isRefetching || created.isRefetching} onRefresh={refresh}>
@@ -76,13 +67,13 @@ export function TodayScreen({ header }: { header: ReactNode }) {
 
       {others.length > 0 ? (
         <View style={styles.list}>
-          <Txt variant="label" tone="soft">{focus === null ? "Aujourd’hui" : "Ensuite"}</Txt>
+          <Txt variant="label" tone="soft">{focus === null ? "À venir" : "Ensuite"}</Txt>
           <Hairline strong />
-          {others.map((plan) => <PlanRow key={plan.id} plan={plan} />)}
+          {others.map((plan) => <PlanRow key={plan.id} plan={plan} now={now} />)}
         </View>
       ) : null}
 
-      <NearbyPlans plans={nearby.data ?? []} />
+      <NearbyPlans plans={nearby.data ?? []} now={now} />
 
       {settled && open.length === 0 ? (
         <Gutter>
@@ -94,7 +85,7 @@ export function TodayScreen({ header }: { header: ReactNode }) {
       {past.length > 0 ? (
         <View style={styles.list}>
           <Button label={showPast ? "Masquer les plans passés" : `Plans passés (${past.length})`} variant="link" onPress={() => setShowPast((value) => !value)} />
-          {showPast ? past.map((plan) => <PlanRow key={plan.id} plan={plan} />) : null}
+          {showPast ? past.map((plan) => <PlanRow key={plan.id} plan={plan} now={now} />) : null}
         </View>
       ) : null}
     </Screen>
@@ -102,6 +93,5 @@ export function TodayScreen({ header }: { header: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: spacing.sm },
-  dock: { gap: spacing.sm }
+  list: { gap: spacing.sm }
 });

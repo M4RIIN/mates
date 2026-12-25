@@ -36,6 +36,7 @@ export default function RootLayout() {
           <Stack.Screen name="today" options={{ animation: "none" }} />
           <Stack.Screen name="plan/[id]" />
           <Stack.Screen name="propose" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+          <Stack.Screen name="tickets" />
           <Stack.Screen name="ticket/[eventId]" />
           <Stack.Screen name="scan" />
           <Stack.Screen name="staff/[eventId]" />

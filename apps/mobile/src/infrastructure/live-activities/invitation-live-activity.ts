@@ -1,4 +1,5 @@
 import type { InvitationDetailsDto, InvitationRecipientDto } from "@mates/shared";
+import { isWithinLiveActivityWindow } from "../../domain/invitation/live-activity-window";
 import { isRunningInExpoGo } from "expo";
 import { Platform } from "react-native";
 
@@ -28,10 +29,12 @@ export async function syncInvitationLiveActivity(
   invitation: InvitationDetailsDto,
   response: Pick<InvitationRecipientDto, "responseStatus" | "delayMinutes">
 ) {
+  if (!isWithinLiveActivityWindow(invitation.scheduledAt, new Date())) return;
   await runOperation((liveActivities) => liveActivities.syncInvitationLiveActivity(invitation, response));
 }
 
 export async function syncCreatedInvitationLiveActivity(invitation: InvitationDetailsDto) {
+  if (!isWithinLiveActivityWindow(invitation.scheduledAt, new Date())) return;
   await runOperation((liveActivities) => liveActivities.syncCreatedInvitationLiveActivity(invitation));
 }
 
