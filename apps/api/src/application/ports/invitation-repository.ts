@@ -116,6 +116,7 @@ export interface InvitationRepository {
   updateRecipientResponse(input: UpdateInvitationResponseInput): Promise<InvitationRecipientRecord & { advanceRequestChanged: boolean }>;
   cancel(invitationId: string, canceledAt: Date): Promise<InvitationRecord>;
   getDetails(invitationId: string): Promise<InvitationDetailsRecord | null>;
+  findOverlappingByCreator(userId: string, scheduledAt: Date): Promise<InvitationDetailsRecord | null>;
   findActiveByCreator(userId: string, now: Date): Promise<InvitationDetailsRecord | null>;
   listCreatedByUser(userId: string): Promise<InvitationDetailsRecord[]>;
   listReceivedByUser(userId: string): Promise<ReceivedInvitationRecord[]>;

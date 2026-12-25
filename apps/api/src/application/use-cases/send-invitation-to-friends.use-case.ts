@@ -40,7 +40,7 @@ export class SendInvitationToFriendsUseCase {
       throw AppErrors.notFound("Creator not found");
     }
 
-    const existingInvitation = await this.invitations.findActiveByCreator(input.creatorId, input.now ?? new Date());
+    const existingInvitation = await this.invitations.findOverlappingByCreator(input.creatorId, new Date(input.scheduledAt));
     if (existingInvitation !== null) {
       throw AppErrors.invitationAlreadyActive(existingInvitation.id);
     }

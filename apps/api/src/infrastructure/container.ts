@@ -73,6 +73,7 @@ import { ReviewEstablishmentAccountUseCase } from "../application/use-cases/revi
 import { CancelEventSeatUseCase } from "../application/use-cases/cancel-event-seat.use-case.js";
 import { CheckInReservationUseCase } from "../application/use-cases/check-in-reservation.use-case.js";
 import { CreateStaffAccountUseCase } from "../application/use-cases/create-staff-account.use-case.js";
+import { ListMyReservedEventsUseCase } from "../application/use-cases/list-my-reserved-events.use-case.js";
 import { ListEventGuestsUseCase } from "../application/use-cases/list-event-guests.use-case.js";
 import { ListStaffEventsUseCase } from "../application/use-cases/list-staff-events.use-case.js";
 import { GetStaffProfileUseCase } from "../application/use-cases/get-staff-profile.use-case.js";
@@ -161,6 +162,7 @@ export type AppUseCases = {
   checkInReservation: CheckInReservationUseCase;
   getStaffProfile: GetStaffProfileUseCase;
   listStaffEvents: ListStaffEventsUseCase;
+  listMyReservedEvents: ListMyReservedEventsUseCase;
   listEventGuests: ListEventGuestsUseCase;
   createStaffAccount: CreateStaffAccountUseCase;
   listStaffAccounts: ListStaffAccountsUseCase;
@@ -367,6 +369,7 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
       cancelEventSeat: new CancelEventSeatUseCase(eventReservations),
       checkInReservation: new CheckInReservationUseCase(eventReservations, staff),
       getStaffProfile: new GetStaffProfileUseCase(staff),
+      listMyReservedEvents: new ListMyReservedEventsUseCase(establishmentEvents),
       listStaffEvents: new ListStaffEventsUseCase(establishmentEvents, staff),
       listEventGuests: new ListEventGuestsUseCase(establishmentEvents, eventReservations, staff),
       createStaffAccount: new CreateStaffAccountUseCase(users, staff, passwordHasher),

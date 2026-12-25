@@ -6,7 +6,7 @@ import type {
   NotificationGateway
 } from "../../application/ports/notification-gateway.js";
 import type { PushTokenRecord } from "../../application/ports/push-token-repository.js";
-import { formatFrenchTime } from "../../domain/shared/date.js";
+import { formatFrenchMoment } from "../../domain/shared/date.js";
 
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 const EXPO_BATCH_SIZE = 100;
@@ -51,13 +51,11 @@ export class ExpoPushNotificationGateway implements NotificationGateway {
       return;
     }
 
-    const scheduledTime = formatFrenchTime(notification.scheduledAt);
-
     const messages = expoTokens.map<ExpoPushMessage>((token) => ({
       to: token,
       sound: "default",
       title: `${notification.creatorPseudo} t'invite`,
-      body: `${notification.placeName} aujourd'hui a ${scheduledTime}`,
+      body: `${notification.placeName} ${formatFrenchMoment(notification.scheduledAt)}`,
       data: {
         type: "invitation.created",
         invitationId: notification.invitationId,
@@ -76,13 +74,11 @@ export class ExpoPushNotificationGateway implements NotificationGateway {
       return;
     }
 
-    const scheduledTime = formatFrenchTime(notification.scheduledAt);
-
     const messages = expoTokens.map<ExpoPushMessage>((token) => ({
       to: token,
       sound: "default",
       title: `${notification.creatorPseudo} a annulé l'invitation`,
-      body: `${notification.placeName} prevu a ${scheduledTime}`,
+      body: `${notification.placeName} prévu ${formatFrenchMoment(notification.scheduledAt)}`,
       data: {
         type: "invitation.cancelled",
         invitationId: notification.invitationId,

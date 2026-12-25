@@ -9,7 +9,7 @@ export type AppErrorCode =
   | "FORBIDDEN"
   | "STAFF_ACCOUNT_RESTRICTED"
   | "TOO_MANY_ATTEMPTS"
-  | "INVITATION_DATE_NOT_TODAY"
+  | "INVITATION_DATE_OUT_OF_RANGE"
   | "INVITATION_ALREADY_ACTIVE"
   | "INVITATION_CANCELLED"
   | "INVALID_INVITATION_RESPONSE"
@@ -41,8 +41,8 @@ export const AppErrors = {
   forbidden: (message = "Forbidden") => new AppError("FORBIDDEN", message, 403),
   tooManyAttempts: (retryAfterSeconds: number) =>
     new AppError("TOO_MANY_ATTEMPTS", `Trop de tentatives. Réessaie dans ${Math.ceil(retryAfterSeconds / 60)} min.`, 429, { retryAfterSeconds }),
-  invitationDateNotToday: () =>
-    new AppError("INVITATION_DATE_NOT_TODAY", "Invitation time must be during the current day", 400),
+  invitationDateOutOfRange: () =>
+    new AppError("INVITATION_DATE_OUT_OF_RANGE", "Invitation time must be between today and 60 days from now", 400),
   invitationAlreadyActive: (invitationId: string) =>
     new AppError("INVITATION_ALREADY_ACTIVE", "You already have an active invitation", 409, { invitationId }),
   invitationCancelled: () => new AppError("INVITATION_CANCELLED", "Invitation has been cancelled", 409),

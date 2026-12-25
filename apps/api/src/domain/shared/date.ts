@@ -22,6 +22,17 @@ export function formatFrenchTime(value: Date): string {
   }).format(value);
 }
 
+function parisDay(value: Date): string {
+  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeZone: "Europe/Paris" }).format(value);
+}
+
+export function formatFrenchMoment(value: Date, now: Date = new Date()): string {
+  const time = formatFrenchTime(value);
+  if (parisDay(value) === parisDay(now)) return `aujourd'hui à ${time}`;
+  const day = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(value);
+  return `${day} à ${time}`;
+}
+
 export function startOfLocalDay(value: Date): Date {
   assertValidDate(value);
 

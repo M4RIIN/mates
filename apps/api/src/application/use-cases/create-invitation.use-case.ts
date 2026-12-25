@@ -1,5 +1,5 @@
 import type { CreateInvitationRequest } from "@mates/shared";
-import { assertInvitationScheduledToday } from "../../domain/invitation/invitation-rules.js";
+import { assertInvitationScheduledInWindow } from "../../domain/invitation/invitation-rules.js";
 import type { InvitationRecord, InvitationRepository } from "../ports/invitation-repository.js";
 
 export type CreateInvitationInput = CreateInvitationRequest & {
@@ -12,7 +12,7 @@ export class CreateInvitationUseCase {
 
   async execute(input: CreateInvitationInput): Promise<InvitationRecord> {
     const scheduledAt = new Date(input.scheduledAt);
-    assertInvitationScheduledToday(scheduledAt, input.now ?? new Date());
+    assertInvitationScheduledInWindow(scheduledAt, input.now ?? new Date());
 
     return this.invitations.create({
       ...(input.establishmentId !== undefined ? { establishmentId: input.establishmentId } : {}),
