@@ -41,7 +41,7 @@ describe("account onboarding", () => {
     const execute = vi.fn(async () => toAuthResponse(user, "token").user);
     const verify = vi.fn(async () => ({ userId: user.id }));
     const app = createHttpApp({
-      tokenService: { verify }, useCases: { completeOnboarding: { execute } }
+      tokenService: { verify }, useCases: { completeOnboarding: { execute }, getStaffProfile: { execute: async () => ({ staff: null }) } }
     } as unknown as AppContainer);
     const denied = await app.request("/me/onboarding/complete", { method: "POST" });
     expect(denied.status).toBe(401);

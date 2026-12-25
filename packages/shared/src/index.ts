@@ -362,6 +362,25 @@ export const staffProfileSchema = z.object({
 });
 export type StaffProfileDto = z.infer<typeof staffProfileSchema>;
 
+export const staffEventSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string(),
+  startsAt: isoDateTimeSchema,
+  endsAt: isoDateTimeSchema,
+  capacity: z.number().int().positive().nullable(),
+  reservedCount: z.number().int().min(0),
+  checkedInCount: z.number().int().min(0)
+});
+export type StaffEventDto = z.infer<typeof staffEventSchema>;
+export const staffEventListSchema = z.array(staffEventSchema);
+
+export const staffGuestSchema = z.object({
+  name: z.string(),
+  checkedInAt: isoDateTimeSchema.nullable()
+});
+export type StaffGuestDto = z.infer<typeof staffGuestSchema>;
+export const staffGuestListSchema = z.array(staffGuestSchema);
+
 export const checkInRequestSchema = z.object({ code: z.string().trim().min(8).max(128) });
 export type CheckInRequest = z.infer<typeof checkInRequestSchema>;
 
