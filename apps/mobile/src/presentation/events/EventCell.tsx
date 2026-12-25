@@ -8,9 +8,9 @@ import { EventPhoto } from "./EventPhoto";
 
 const photoSize = 56;
 
-type EventCellProps = { event: EstablishmentEventDto; selected: boolean; onPress: () => void };
+type EventCellProps = { event: EstablishmentEventDto; selected: boolean; onPress: () => void; dayCaption?: string };
 
-export function EventCell({ event, selected, onPress }: EventCellProps) {
+export function EventCell({ event, selected, onPress, dayCaption }: EventCellProps) {
   const distanceTag = formatDistanceTag(event.distanceKm);
 
   return (
@@ -33,6 +33,7 @@ export function EventCell({ event, selected, onPress }: EventCellProps) {
             ) : null}
           </View>
           <View style={styles.text}>
+            {dayCaption !== undefined ? <Txt variant="label" tone="soft" numberOfLines={1}>{dayCaption}</Txt> : null}
             <Txt variant="bodyStrong" style={styles.title}>{event.title}</Txt>
             <Txt variant="caption" tone="soft" style={styles.description}>{event.description}</Txt>
           </View>

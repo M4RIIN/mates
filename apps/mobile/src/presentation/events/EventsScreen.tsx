@@ -59,7 +59,7 @@ export function EventsScreen({ header }: { header: ReactNode }) {
             ) : events.isSuccess && list.length === 0 ? (
               <View style={styles.message}><Txt variant="body" tone="soft">Aucun événement pour le moment.</Txt></View>
             ) : (
-              <EventsList events={list} selectedId={selected?.id ?? null} onSelect={selectFromList} />
+              <EventsList events={list} now={now} selectedId={selected?.id ?? null} onSelect={selectFromList} />
             )}
           </EventsPanel>
         ) : null}
