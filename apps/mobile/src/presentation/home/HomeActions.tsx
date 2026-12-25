@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { StyleSheet } from "react-native";
 import { useAuthStore } from "@/infrastructure/storage/auth-store";
+import { useStaffProfile } from "@/presentation/hooks/useStaff";
 import { useReceivedFriendRequests } from "@/presentation/hooks/useFriends";
 import { Initial } from "@/presentation/ui/Initial";
 import { Tap } from "@/presentation/ui/Tap";
@@ -11,9 +12,15 @@ export function HomeActions() {
   const me = useAuthStore((state) => state.user);
   const requests = useReceivedFriendRequests();
   const friendRequests = requests.data?.length ?? 0;
+  const isStaff = useStaffProfile().data?.staff != null;
 
   return (
     <>
+      {isStaff ? (
+        <Tap accessibilityRole="button" accessibilityLabel="Scanner les places" onPress={() => router.push("/scan")} style={styles.action}>
+          {(pressed) => <Txt variant="label" tone={pressed ? "soft" : "ink"}>Scanner</Txt>}
+        </Tap>
+      ) : null}
       <Tap accessibilityRole="button" accessibilityLabel={friendRequests > 0 ? `Amis, ${friendRequests} demandes` : "Amis"} onPress={() => router.push("/people")} style={styles.action}>
         {(pressed) => <Txt variant="label" tone={pressed ? "soft" : "ink"}>{friendRequests > 0 ? `Amis +${friendRequests}` : "Amis"}</Txt>}
       </Tap>

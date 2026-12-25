@@ -16,6 +16,14 @@ L'API sert un back office web sur `/backoffice` (la racine `/` y redirige). Un �
 
 Compte administrateur : `BACKOFFICE_ADMIN_LOGIN` et `BACKOFFICE_ADMIN_PASSWORD` le créent au démarrage. Sans ces variables, un compte de démonstration `admin` / `admin` est créé tant que `NODE_ENV` n'est pas `production`.
 
+Une fois connecté, l'établissement peut :
+
+- choisir sa photo, et une photo propre à chaque événement (stockées en base, JPEG/PNG/WebP, 4 Mo maximum, servies sur `/photos/:id`) ; la demande de compte ne demande pas de photo ;
+- limiter le nombre de places d'un événement (1 à 5000) : les utilisateurs réservent leur place dans l'application et obtiennent un QR code ;
+- créer des comptes d'accueil rattachés à l'établissement : ils se connectent dans l'application avec l'identifiant affiché (`pseudo#1234`) et lisent les QR codes pour valider les places.
+
+Les connexions (application et back office) et les demandes de compte sont limitées en cas de tentatives répétées (réponse 429 avec `Retry-After`). Le limiteur est en mémoire : il convient à une seule instance de l'API.
+
 ## Structure
 
 ```txt
