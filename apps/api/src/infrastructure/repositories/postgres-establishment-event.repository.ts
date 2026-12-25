@@ -62,6 +62,15 @@ export class PostgresEstablishmentEventRepository implements EstablishmentEventR
     return rows.flatMap((row) => toRecord(row as Row));
   }
 
+  async listReservedBy(userId: string, endingAfter: Date): Promise<EstablishmentEventRecord[]> {
+    const rows = await this.db.select(columnsFor(userId)).from(reservations)
+      .innerJoin(events, eq(events.id, reservations.eventId))
+      .innerJoin(establishments, eq(establishments.id, events.establishmentId))
+      .where(and(eq(reservations.userId, userId), isNotNull(establishments.latitude), gt(events.endsAt, endingAfter)))
+      .orderBy(events.startsAt, events.id);
+    return rows.flatMap((row) => toRecord(row as Row));
+  }
+
   async findById(id: string, viewerId: string | null): Promise<EstablishmentEventRecord | null> {
     const rows = await this.db.select(columnsFor(viewerId)).from(events)
       .innerJoin(establishments, eq(establishments.id, events.establishmentId))

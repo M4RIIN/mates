@@ -79,6 +79,7 @@ function createInvitationRepository(overrides: Partial<InvitationRepository> = {
       canceledAt
     }),
     getDetails: async (): Promise<InvitationDetailsRecord | null> => null,
+    findOverlappingByCreator: async (): Promise<InvitationDetailsRecord | null> => null,
     findActiveByCreator: async (): Promise<InvitationDetailsRecord | null> => null,
     listCreatedByUser: async (): Promise<InvitationDetailsRecord[]> => [],
     listReceivedByUser: async (): Promise<ReceivedInvitationRecord[]> => [],
@@ -129,19 +130,25 @@ describe("invitation scheduling rules", () => {
     expect(invitation.scheduledAt.toISOString()).toBe("2026-05-16T20:30:00.000Z");
   });
 
-  it("rejects invitations outside the current local day", async () => {
+  it("allows invitations planned in the following days", async () => {
+    const useCase = new CreateInvitationUseCase(createInvitationRepository());
+
+    const invitation = await useCase.execute({
+      creatorId: USER_ID,
+      placeName: "Cafe Central",
+      scheduledAt: "2026-06-20T18:00:00.000Z",
+      now: new Date("2026-05-16T08:00:00.000Z")
+    });
+
+    expect(invitation.scheduledAt.toISOString()).toBe("2026-06-20T18:00:00.000Z");
+  });
+
+  it.each([["2026-05-15T20:00:00.000Z"], ["2026-07-30T20:00:00.000Z"]])("rejects %s, outside the planning window", async (scheduledAt) => {
     const useCase = new CreateInvitationUseCase(createInvitationRepository());
 
     await expect(
-      useCase.execute({
-        creatorId: USER_ID,
-        placeName: "Cafe Central",
-        scheduledAt: "2026-05-17T00:30:00.000Z",
-        now: new Date("2026-05-16T08:00:00.000Z")
-      })
-    ).rejects.toMatchObject({
-      code: "INVITATION_DATE_NOT_TODAY"
-    });
+      useCase.execute({ creatorId: USER_ID, placeName: "Cafe Central", scheduledAt, now: new Date("2026-05-16T08:00:00.000Z") })
+    ).rejects.toMatchObject({ code: "INVITATION_DATE_OUT_OF_RANGE" });
   });
 });
 
@@ -323,10 +330,10 @@ describe("invitation responses", () => {
 });
 
 describe("active invitation rules", () => {
-  it("prevents creating a second active invitation", async () => {
+  it("prevents creating an invitation overlapping an active one", async () => {
     const useCase = new SendInvitationToFriendsUseCase(
       createInvitationRepository({
-        findActiveByCreator: async (): Promise<InvitationDetailsRecord | null> =>
+        findOverlappingByCreator: async (): Promise<InvitationDetailsRecord | null> =>
           buildInvitationDetails({
             creatorId: USER_ID,
             creator: {

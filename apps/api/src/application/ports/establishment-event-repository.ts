@@ -36,6 +36,7 @@ export type NewEstablishmentEvent = {
 
 export interface EstablishmentEventRepository {
   listEndingAfter(moment: Date, viewerId: string | null): Promise<EstablishmentEventRecord[]>;
+  listReservedBy(userId: string, endingAfter: Date): Promise<EstablishmentEventRecord[]>;
   findById(id: string, viewerId: string | null): Promise<EstablishmentEventRecord | null>;
   listByEstablishment(establishmentId: string): Promise<EstablishmentEventRecord[]>;
   create(event: NewEstablishmentEvent): Promise<void>;

@@ -1,5 +1,5 @@
 import { resolveEstablishment } from "./postgres-establishment.repository.js";
-import { and, between, desc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, between, desc, eq, gt, inArray, lt, isNull, ne, sql } from "drizzle-orm";
 import { invitationCoordinationDurationMs, isInvitationOpen } from "@mates/shared";
 import { AppErrors } from "../../domain/shared/app-error.js";
 import type {
@@ -307,6 +307,23 @@ export class PostgresInvitationRepository implements InvitationRepository {
       recipients,
       guestResponses: (await this.db.select().from(invitationGuestResponses).where(eq(invitationGuestResponses.invitationId, invitationId))).map(row => ({ id: row.id, invitationId: row.invitationId, name: row.name, responseStatus: row.responseStatus as "yes" | "no", respondedAt: row.respondedAt }))
     };
+  }
+
+  async findOverlappingByCreator(userId: string, scheduledAt: Date): Promise<InvitationDetailsRecord | null> {
+    const [row] = await this.db
+      .select({ id: invitations.id })
+      .from(invitations)
+      .where(
+        and(
+          eq(invitations.creatorId, userId),
+          isNull(invitations.canceledAt),
+          gt(invitations.scheduledAt, new Date(scheduledAt.getTime() - invitationCoordinationDurationMs)),
+          lt(invitations.scheduledAt, new Date(scheduledAt.getTime() + invitationCoordinationDurationMs))
+        )
+      )
+      .limit(1);
+
+    return row === undefined ? null : this.getDetails(row.id);
   }
 
   async findActiveByCreator(userId: string, now: Date): Promise<InvitationDetailsRecord | null> {

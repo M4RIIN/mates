@@ -8,7 +8,7 @@ import type {
   NotificationGateway
 } from "../../application/ports/notification-gateway.js";
 import type { PushTokenRecord } from "../../application/ports/push-token-repository.js";
-import { formatFrenchTime } from "../../domain/shared/date.js";
+import { formatFrenchMoment } from "../../domain/shared/date.js";
 
 export class FirebaseCloudMessagingGateway implements NotificationGateway {
   async sendInvitationAdvanceRequest(tokens: PushTokenRecord[], notification: InvitationAdvanceRequestNotification): Promise<void> {
@@ -43,13 +43,11 @@ export class FirebaseCloudMessagingGateway implements NotificationGateway {
       return;
     }
 
-    const scheduledTime = formatFrenchTime(notification.scheduledAt);
-
     await getMessaging().sendEachForMulticast({
       tokens: tokens.map((token) => token.token),
       notification: {
         title: `${notification.creatorPseudo} t'invite`,
-        body: `${notification.placeName} aujourd'hui a ${scheduledTime}`
+        body: `${notification.placeName} ${formatFrenchMoment(notification.scheduledAt)}`
       },
       data: {
         type: "invitation.created",
@@ -64,13 +62,11 @@ export class FirebaseCloudMessagingGateway implements NotificationGateway {
       return;
     }
 
-    const scheduledTime = formatFrenchTime(notification.scheduledAt);
-
     await getMessaging().sendEachForMulticast({
       tokens: tokens.map((token) => token.token),
       notification: {
         title: `${notification.creatorPseudo} a annulé l'invitation`,
-        body: `${notification.placeName} prevu a ${scheduledTime}`
+        body: `${notification.placeName} prévu ${formatFrenchMoment(notification.scheduledAt)}`
       },
       data: {
         type: "invitation.cancelled",

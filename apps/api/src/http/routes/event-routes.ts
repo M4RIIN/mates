@@ -16,6 +16,9 @@ export function registerEventRoutes(app: Hono<AppBindings>, container: AppContai
     return context.json(await container.useCases.listNearbyEvents.execute({ ...position, viewerId: context.get("currentUserId") }));
   });
 
+  app.get("/events/reserved", auth, async (context) =>
+    context.json(await container.useCases.listMyReservedEvents.execute(context.get("currentUserId"))));
+
   app.get("/events/:id", auth, async (context) => {
     const id = parseParam(idParamSchema, context.req.param("id"));
     return context.json(await container.useCases.getEstablishmentEvent.execute(id, context.get("currentUserId")));
