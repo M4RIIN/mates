@@ -2,18 +2,16 @@ import { useMemo } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import type { EstablishmentEventDto } from "@mates/shared";
 import { layout, spacing } from "@/shared/theme";
-import { groupEventSeries } from "@/domain/event/event-series";
+import { describeSeriesRange, groupEventSeries } from "@/domain/event/event-series";
 import { EventCell } from "./EventCell";
-import { EventSeriesCell } from "./EventSeriesCell";
 
 type EventsListProps = {
   events: EstablishmentEventDto[];
-  now: Date;
-  selectedId: string | null;
-  onSelect: (id: string) => void;
+  selectedKey: string | null;
+  onSelect: (seriesKey: string) => void;
 };
 
-export function EventsList({ events, now, selectedId, onSelect }: EventsListProps) {
+export function EventsList({ events, selectedKey, onSelect }: EventsListProps) {
   const series = useMemo(() => groupEventSeries(events), [events]);
 
   return (
@@ -24,11 +22,9 @@ export function EventsList({ events, now, selectedId, onSelect }: EventsListProp
       columnWrapperStyle={styles.row}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => {
-        return item.occurrences.length === 1
-          ? <EventCell event={item.first} selected={item.first.id === selectedId} onPress={() => onSelect(item.first.id)} />
-          : <EventSeriesCell occurrences={item.occurrences} now={now} selectedId={selectedId} onSelect={onSelect} />;
-      }}
+      renderItem={({ item }) => (
+        <EventCell event={item.first} rangeTag={describeSeriesRange(item)} selected={item.key === selectedKey} onPress={() => onSelect(item.key)} />
+      )}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
     />
   );
