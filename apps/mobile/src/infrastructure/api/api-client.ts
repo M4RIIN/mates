@@ -9,7 +9,10 @@ import {
   friendSchema,
   friendGroupSchema,
   friendRequestSchema,
+  checkInResultSchema,
   establishmentEventListSchema,
+  eventReservationSchema,
+  staffProfileSchema,
   establishmentEventSchema,
   invitationDetailsSchema,
   invitationListSchema,
@@ -24,7 +27,11 @@ import {
   type CreateInvitationRequest,
   type CurrentUserDto,
   type CreateFriendGroupRequest,
+  type CheckInRequest,
+  type CheckInResultDto,
   type EstablishmentEventDto,
+  type EventReservationDto,
+  type StaffProfileDto,
   type FriendDto,
   type FriendGroupDto,
   type FriendRequestDto,
@@ -209,11 +216,41 @@ export class ApiClient {
 
   listNearbyEvents(position: { latitude: number; longitude: number } | null): Promise<EstablishmentEventDto[]> {
     const params = position === null ? "" : `?${new URLSearchParams({ latitude: String(position.latitude), longitude: String(position.longitude) })}`;
-    return this.request("GET", `/events/nearby${params}`, establishmentEventListSchema);
+    return this.request("GET", `/events/nearby${params}`, establishmentEventListSchema)
+      .then((events) => events.map((event) => this.withAbsolutePhotos(event)));
   }
 
   getEvent(id: string): Promise<EstablishmentEventDto> {
-    return this.request("GET", `/events/${id}`, establishmentEventSchema);
+    return this.request("GET", `/events/${id}`, establishmentEventSchema).then((event) => this.withAbsolutePhotos(event));
+  }
+
+  reserveEventSeat(eventId: string): Promise<EventReservationDto> {
+    return this.request("POST", `/events/${eventId}/reservation`, eventReservationSchema, {});
+  }
+
+  cancelEventSeat(eventId: string): Promise<void> {
+    return this.request("POST", `/events/${eventId}/reservation/cancel`, z.unknown(), {}).then(() => undefined);
+  }
+
+  getStaffProfile(): Promise<StaffProfileDto> {
+    return this.request("GET", "/staff/profile", staffProfileSchema);
+  }
+
+  checkInTicket(code: string): Promise<CheckInResultDto> {
+    const body: CheckInRequest = { code };
+    return this.request("POST", "/staff/check-in", checkInResultSchema, body);
+  }
+
+  private withAbsolutePhotos(event: EstablishmentEventDto): EstablishmentEventDto {
+    return {
+      ...event,
+      photoUrl: this.absoluteUrl(event.photoUrl),
+      establishment: { ...event.establishment, photoUrl: this.absoluteUrl(event.establishment.photoUrl) }
+    };
+  }
+
+  private absoluteUrl(url: string | null): string | null {
+    return url !== null && url.startsWith("/") ? `${this.baseUrl}${url}` : url;
   }
 
   joinInvitation(id: string): Promise<void> {

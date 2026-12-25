@@ -25,7 +25,7 @@ export function EventCell({ event, selected, onPress }: EventCellProps) {
       {(pressed) => (
         <View style={[styles.cell, selected && styles.selected, pressed && styles.pressed]}>
           <View style={styles.visual}>
-            <EventPhoto url={event.establishment.photoUrl} name={event.establishment.name} size={photoSize} />
+            <EventPhoto url={event.photoUrl} name={event.establishment.name} size={photoSize} />
             {distanceTag !== null ? (
               <View style={styles.distanceTag} accessible accessibilityLabel={`À ${distanceTag}`}>
                 <Txt variant="label" tone="inverse" numberOfLines={1} style={styles.distanceText}>{distanceTag}</Txt>

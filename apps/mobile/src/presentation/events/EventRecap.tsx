@@ -1,8 +1,13 @@
+import { router } from "expo-router";
 import { X } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 import type { EstablishmentEventDto } from "@mates/shared";
-import { canPlanToday, describeDistance, describeSlot } from "@/domain/event/event-slot";
+import { describeSeats, hasLimitedSeats, seatsLeft } from "@/domain/event/event-seats";
+import { canPlanToday, describeDistance, describeSlot, isSlotOver } from "@/domain/event/event-slot";
+import { getErrorMessage } from "@/presentation/hooks/useErrorMessage";
+import { useReserveSeat } from "@/presentation/hooks/useEventSeat";
 import { Button } from "@/presentation/ui/Button";
+import { Notice } from "@/presentation/ui/Notice";
 import { Tap } from "@/presentation/ui/Tap";
 import { Txt } from "@/presentation/ui/Txt";
 import { colors, layout, radii, spacing } from "@/shared/theme";
@@ -16,15 +21,17 @@ type EventRecapProps = { event: EstablishmentEventDto; now: Date; onClose: () =>
 
 export function EventRecap({ event, now, onClose, onPlan }: EventRecapProps) {
   const distance = describeDistance(event.distanceKm);
+  const reserve = useReserveSeat();
+  const seats = describeSeats(event);
 
   return (
     <View style={styles.anchor} accessibilityViewIsModal={false}>
       <View pointerEvents="none" style={styles.shadow} />
       <View style={styles.card}>
         <View style={styles.head}>
-          <EventPhoto url={event.establishment.photoUrl} name={event.establishment.name} size={photoSize} />
+          <EventPhoto url={event.photoUrl} name={event.establishment.name} size={photoSize} />
           <View style={styles.headText}>
-            <Txt variant="label" tone="soft">{[describeSlot(event, now), distance].filter((part) => part !== null).join(" · ")}</Txt>
+            <Txt variant="label" tone="soft">{[describeSlot(event, now), distance, seats].filter((part) => part !== null).join(" · ")}</Txt>
             <Txt variant="title">{event.title}</Txt>
             <Txt variant="caption" tone="soft">
               {[event.establishment.name, event.establishment.address].filter((part) => part !== null).join(" · ")}
@@ -35,9 +42,15 @@ export function EventRecap({ event, now, onClose, onPlan }: EventRecapProps) {
           </Tap>
         </View>
         <Txt variant="caption">{event.description}</Txt>
+        {reserve.isError ? <Notice text={getErrorMessage(reserve.error)} /> : null}
         {canPlanToday(event, now)
           ? <Button label="Proposer un rendez-vous" compact onPress={onPlan} />
           : <CountdownButton event={event} />}
+        {hasLimitedSeats(event) && !isSlotOver(event, now) ? (
+          event.myReservation !== null
+            ? <Button label="Voir ma place" variant="outline" compact onPress={() => router.push({ pathname: "/ticket/[eventId]", params: { eventId: event.id } })} />
+            : <Button label={seatsLeft(event) === 0 ? "Complet" : "Réserver ma place"} variant="outline" compact disabled={seatsLeft(event) === 0} loading={reserve.isPending} onPress={() => reserve.mutate(event.id)} />
+        ) : null}
       </View>
     </View>
   );

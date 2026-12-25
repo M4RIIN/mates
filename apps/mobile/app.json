@@ -29,6 +29,13 @@
           ]
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Mates utilise la caméra pour lire les QR codes des places à l’entrée de ton établissement.",
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-font",
       "expo-apple-authentication"
     ],
