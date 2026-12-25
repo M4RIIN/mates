@@ -295,6 +295,70 @@
   border-bottom: 0;
 }
 
+.events-section {
+  border-top: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr;
+  gap: 64px;
+  align-items: start;
+  padding-block: 88px;
+}
+
+.events-grid h2 {
+  margin-top: 16px;
+  font-size: clamp(34px, 5vw, 60px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.events-grid .lead {
+  max-width: 52ch;
+  margin-top: 20px;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+.events-grid .text-link {
+  margin-top: 24px;
+}
+
+.ticket {
+  width: min(100%, 380px);
+  margin-inline: auto;
+  border: 2px solid var(--ink);
+  background: var(--paper-raised);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.ticket-body {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 24px 20px;
+}
+
+.ticket-body h3 {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.qr {
+  width: 200px;
+  height: 200px;
+  margin-block: 16px 8px;
+  padding: 10px;
+  border: 2px solid var(--ink);
+  background: var(--paper-raised);
+  fill: var(--ink);
+}
+
 .manifesto-section h2 {
   max-width: 12ch;
 }
@@ -414,7 +478,8 @@
 
 @media (max-width: 1050px) {
   .hero-section,
-  .app-grid {
+  .app-grid,
+  .events-grid {
     grid-template-columns: 1fr;
     gap: 48px;
   }
@@ -456,7 +521,8 @@
     margin-top: 40px;
   }
 
-  .app-grid {
+  .app-grid,
+  .events-grid {
     padding-block: 56px;
   }
 
@@ -471,5 +537,15 @@
 
   .phone-time {
     font-size: 64px;
+  }
+}
+
+.site-header nav {
+  gap: 20px;
+}
+
+@media (max-width: 1050px) {
+  .site-header nav a:not([href="/etablissements/"]):not([href="#tarifs"]) {
+    display: none;
   }
 }
