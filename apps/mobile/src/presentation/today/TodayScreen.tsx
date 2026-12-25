@@ -79,6 +79,7 @@ export function TodayScreen({ header }: { header: ReactNode }) {
         <Gutter>
           <Txt variant="body">Mates sert à voir tes amis, pas à discuter. Un lieu, une heure, les personnes que tu invites : ils répondent oui ou non.</Txt>
           <Txt variant="caption" tone="soft">Pas encore d’amis sur Mates ? Propose quand même : tu peux inviter par lien, sans compte pour eux.</Txt>
+          <Button label="Ajouter un ami" variant="outline" onPress={() => router.push("/people")} />
         </Gutter>
       ) : null}
 
