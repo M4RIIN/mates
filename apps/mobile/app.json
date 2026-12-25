@@ -3,7 +3,7 @@
     "name": "Mates",
     "slug": "mates",
     "scheme": "mates",
-    "version": "2.0.3",
+    "version": "2.1.1",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
