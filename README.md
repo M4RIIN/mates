@@ -24,6 +24,14 @@ Une fois connecté, l'établissement peut :
 
 Les connexions (application et back office) et les demandes de compte sont limitées en cas de tentatives répétées (réponse 429 avec `Retry-After`). Le limiteur est en mémoire : il convient à une seule instance de l'API.
 
+## Planifier à l'avance
+
+Une sortie entre amis ou un rendez-vous sur un événement peut être planifié de aujourd'hui jusqu'à 60 jours à l'avance. Un utilisateur peut organiser plusieurs sorties, tant qu'elles ne se chevauchent pas (deux heures de coordination par sortie). Les notifications indiquent le jour quand ce n'est pas aujourd'hui, et l'activité d'écran verrouillé ne démarre que dans les 3 heures qui précèdent la sortie. L'écran « Mes places » de l'accueil liste les places réservées (`GET /events/reserved`).
+
+## Site vitrine
+
+`apps/landing` présente l'application (sorties, planification, événements) et une page dédiée aux établissements sur `/etablissements/` (fonctionnement, outils, tarification à venir). Les demandes de compte passent par l'adresse de contact tant que l'URL publique du back office n'est pas fixée.
+
 ## Structure
 
 ```txt
