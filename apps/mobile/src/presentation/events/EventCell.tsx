@@ -8,15 +8,15 @@ import { EventPhoto } from "./EventPhoto";
 
 const photoSize = 56;
 
-type EventCellProps = { event: EstablishmentEventDto; selected: boolean; onPress: () => void };
+type EventCellProps = { event: EstablishmentEventDto; selected: boolean; onPress: () => void; dayText?: string };
 
-export function EventCell({ event, selected, onPress }: EventCellProps) {
+export function EventCell({ event, selected, onPress, dayText }: EventCellProps) {
   const distanceTag = formatDistanceTag(event.distanceKm);
 
   return (
     <Tap
       accessibilityRole="button"
-      accessibilityLabel={`${event.title}, ${event.establishment.name}`}
+      accessibilityLabel={[event.title, event.establishment.name, dayText].filter(Boolean).join(", ")}
       accessibilityState={{ selected }}
       haptic="selection"
       onPress={onPress}
@@ -33,6 +33,7 @@ export function EventCell({ event, selected, onPress }: EventCellProps) {
             ) : null}
           </View>
           <View style={styles.text}>
+            {dayText ? <Txt variant="label" numberOfLines={1} style={styles.day}>{dayText}</Txt> : null}
             <Txt variant="bodyStrong" style={styles.title}>{event.title}</Txt>
             <Txt variant="caption" tone="soft" style={styles.description}>{event.description}</Txt>
           </View>
@@ -51,6 +52,7 @@ const styles = StyleSheet.create({
   distanceTag: { minWidth: photoSize, paddingVertical: 2, paddingHorizontal: spacing.xs, alignItems: "center", backgroundColor: colors.ink, borderRadius: radii.control },
   distanceText: { fontSize: 11, lineHeight: 14, letterSpacing: 0.3 },
   text: { flex: 1, gap: 2 },
+  day: { fontSize: 11, lineHeight: 14, textTransform: "capitalize" },
   title: { fontSize: 14, lineHeight: 17 },
   description: { fontSize: 12, lineHeight: 15 }
 });
