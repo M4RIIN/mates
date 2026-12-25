@@ -73,6 +73,8 @@ import { ReviewEstablishmentAccountUseCase } from "../application/use-cases/revi
 import { CancelEventSeatUseCase } from "../application/use-cases/cancel-event-seat.use-case.js";
 import { CheckInReservationUseCase } from "../application/use-cases/check-in-reservation.use-case.js";
 import { CreateStaffAccountUseCase } from "../application/use-cases/create-staff-account.use-case.js";
+import { ListEventGuestsUseCase } from "../application/use-cases/list-event-guests.use-case.js";
+import { ListStaffEventsUseCase } from "../application/use-cases/list-staff-events.use-case.js";
 import { GetStaffProfileUseCase } from "../application/use-cases/get-staff-profile.use-case.js";
 import { GetStoredPhotoUseCase } from "../application/use-cases/get-stored-photo.use-case.js";
 import { ListStaffAccountsUseCase } from "../application/use-cases/list-staff-accounts.use-case.js";
@@ -158,6 +160,8 @@ export type AppUseCases = {
   cancelEventSeat: CancelEventSeatUseCase;
   checkInReservation: CheckInReservationUseCase;
   getStaffProfile: GetStaffProfileUseCase;
+  listStaffEvents: ListStaffEventsUseCase;
+  listEventGuests: ListEventGuestsUseCase;
   createStaffAccount: CreateStaffAccountUseCase;
   listStaffAccounts: ListStaffAccountsUseCase;
   removeStaffAccount: RemoveStaffAccountUseCase;
@@ -363,6 +367,8 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
       cancelEventSeat: new CancelEventSeatUseCase(eventReservations),
       checkInReservation: new CheckInReservationUseCase(eventReservations, staff),
       getStaffProfile: new GetStaffProfileUseCase(staff),
+      listStaffEvents: new ListStaffEventsUseCase(establishmentEvents, staff),
+      listEventGuests: new ListEventGuestsUseCase(establishmentEvents, eventReservations, staff),
       createStaffAccount: new CreateStaffAccountUseCase(users, staff, passwordHasher),
       listStaffAccounts: new ListStaffAccountsUseCase(staff),
       removeStaffAccount: new RemoveStaffAccountUseCase(staff, users)

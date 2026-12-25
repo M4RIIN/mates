@@ -12,6 +12,8 @@ import {
   checkInResultSchema,
   establishmentEventListSchema,
   eventReservationSchema,
+  staffEventListSchema,
+  staffGuestListSchema,
   staffProfileSchema,
   establishmentEventSchema,
   invitationDetailsSchema,
@@ -31,6 +33,8 @@ import {
   type CheckInResultDto,
   type EstablishmentEventDto,
   type EventReservationDto,
+  type StaffEventDto,
+  type StaffGuestDto,
   type StaffProfileDto,
   type FriendDto,
   type FriendGroupDto,
@@ -234,6 +238,14 @@ export class ApiClient {
 
   getStaffProfile(): Promise<StaffProfileDto> {
     return this.request("GET", "/staff/profile", staffProfileSchema);
+  }
+
+  listStaffEvents(): Promise<StaffEventDto[]> {
+    return this.request("GET", "/staff/events", staffEventListSchema);
+  }
+
+  listEventGuests(eventId: string): Promise<StaffGuestDto[]> {
+    return this.request("GET", `/staff/events/${eventId}/guests`, staffGuestListSchema);
   }
 
   checkInTicket(code: string): Promise<CheckInResultDto> {

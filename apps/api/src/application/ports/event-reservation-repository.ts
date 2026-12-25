@@ -14,7 +14,13 @@ export type ReservationForCheckIn = {
   checkedInAt: Date | null;
 };
 
+export type EventGuest = {
+  name: string;
+  checkedInAt: Date | null;
+};
+
 export interface EventReservationRepository {
+  listGuests(eventId: string): Promise<EventGuest[]>;
   reserve(eventId: string, userId: string, code: string, now: Date): Promise<ReserveOutcome>;
   cancel(eventId: string, userId: string): Promise<CancelOutcome>;
   findByCode(code: string): Promise<ReservationForCheckIn | null>;

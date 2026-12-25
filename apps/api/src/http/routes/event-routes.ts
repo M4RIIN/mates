@@ -35,6 +35,14 @@ export function registerEventRoutes(app: Hono<AppBindings>, container: AppContai
   app.get("/staff/profile", auth, async (context) =>
     context.json(await container.useCases.getStaffProfile.execute(context.get("currentUserId"))));
 
+  app.get("/staff/events", auth, async (context) =>
+    context.json(await container.useCases.listStaffEvents.execute(context.get("currentUserId"))));
+
+  app.get("/staff/events/:id/guests", auth, async (context) => {
+    const eventId = parseParam(idParamSchema, context.req.param("id"));
+    return context.json(await container.useCases.listEventGuests.execute(context.get("currentUserId"), eventId));
+  });
+
   app.post("/staff/check-in", auth, async (context) => {
     const { code } = await parseJsonBody(checkInRequestSchema, context);
     return context.json(await container.useCases.checkInReservation.execute({ scannedText: code, staffUserId: context.get("currentUserId") }));

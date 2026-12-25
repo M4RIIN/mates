@@ -7,6 +7,7 @@ import type { AppContainer } from "../infrastructure/container.js";
 import { logger, serializeError } from "../infrastructure/logger.js";
 import { AttemptGuard } from "./attempt-guard.js";
 import { InMemoryRateLimiter } from "../infrastructure/rate-limit/in-memory-rate-limiter.js";
+import { createStaffRestrictionMiddleware } from "./middlewares/staff-restriction-middleware.js";
 import { registerAuthRoutes } from "./routes/auth-routes.js";
 import { registerBackofficeRoutes } from "./routes/backoffice-routes.js";
 import { registerEventRoutes } from "./routes/event-routes.js";
@@ -59,6 +60,8 @@ export function createHttpApp(container: AppContainer): Hono<AppBindings> {
       });
     }
   });
+
+  app.use("*", createStaffRestrictionMiddleware(container));
 
   app.get("/health", (context) => context.json({ ok: true }));
 

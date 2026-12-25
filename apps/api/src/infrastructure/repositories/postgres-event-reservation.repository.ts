@@ -1,5 +1,5 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
-import type { CancelOutcome, EventReservationRepository, ReservationForCheckIn, ReserveOutcome } from "../../application/ports/event-reservation-repository.js";
+import type { CancelOutcome, EventGuest, EventReservationRepository, ReservationForCheckIn, ReserveOutcome } from "../../application/ports/event-reservation-repository.js";
 import type { AppDb } from "../db/client.js";
 import { establishmentEvents as events, eventReservations as reservations, users } from "../db/schema.js";
 
@@ -21,6 +21,13 @@ export class PostgresEventReservationRepository implements EventReservationRepos
       await transaction.insert(reservations).values({ eventId, userId, code });
       return { status: "reserved", reservation: { code, checkedInAt: null } };
     });
+  }
+
+  async listGuests(eventId: string): Promise<EventGuest[]> {
+    return this.db.select({ name: users.pseudo, checkedInAt: reservations.checkedInAt }).from(reservations)
+      .innerJoin(users, eq(users.id, reservations.userId))
+      .where(eq(reservations.eventId, eventId))
+      .orderBy(users.pseudo, reservations.id);
   }
 
   async cancel(eventId: string, userId: string): Promise<CancelOutcome> {

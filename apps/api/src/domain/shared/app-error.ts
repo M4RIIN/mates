@@ -7,6 +7,7 @@ export type AppErrorCode =
   | "NOT_FOUND"
   | "CONFLICT"
   | "FORBIDDEN"
+  | "STAFF_ACCOUNT_RESTRICTED"
   | "TOO_MANY_ATTEMPTS"
   | "INVITATION_DATE_NOT_TODAY"
   | "INVITATION_ALREADY_ACTIVE"
@@ -36,6 +37,7 @@ export const AppErrors = {
   invalidGoogleToken: () => new AppError("INVALID_GOOGLE_TOKEN", "Invalid Google authentication token", 401),
   notFound: (message = "Resource not found") => new AppError("NOT_FOUND", message, 404),
   conflict: (message: string) => new AppError("CONFLICT", message, 409),
+  staffAccountRestricted: () => new AppError("STAFF_ACCOUNT_RESTRICTED", "Ce compte d’accueil sert uniquement à valider les places.", 403),
   forbidden: (message = "Forbidden") => new AppError("FORBIDDEN", message, 403),
   tooManyAttempts: (retryAfterSeconds: number) =>
     new AppError("TOO_MANY_ATTEMPTS", `Trop de tentatives. Réessaie dans ${Math.ceil(retryAfterSeconds / 60)} min.`, 429, { retryAfterSeconds }),
