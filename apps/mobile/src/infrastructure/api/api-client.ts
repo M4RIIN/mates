@@ -224,6 +224,11 @@ export class ApiClient {
       .then((events) => events.map((event) => this.withAbsolutePhotos(event)));
   }
 
+  listMyReservedEvents(): Promise<EstablishmentEventDto[]> {
+    return this.request("GET", "/events/reserved", establishmentEventListSchema)
+      .then((events) => events.map((event) => this.withAbsolutePhotos(event)));
+  }
+
   getEvent(id: string): Promise<EstablishmentEventDto> {
     return this.request("GET", `/events/${id}`, establishmentEventSchema).then((event) => this.withAbsolutePhotos(event));
   }

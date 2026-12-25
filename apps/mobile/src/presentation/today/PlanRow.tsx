@@ -5,7 +5,7 @@ import { Mark, type MarkKind } from "@/presentation/ui/Mark";
 import { Tap } from "@/presentation/ui/Tap";
 import { Txt } from "@/presentation/ui/Txt";
 import type { Plan } from "@/presentation/plan/planModel";
-import { formatTime } from "@/shared/date-format";
+import { describeMomentDay, formatClock } from "@/domain/invitation/plan-day";
 import { colors, layout, spacing } from "@/shared/theme";
 
 function markOf(plan: Plan): { kind: MarkKind; label?: string } {
@@ -17,16 +17,18 @@ function markOf(plan: Plan): { kind: MarkKind; label?: string } {
   return plan.myDelayMinutes > 0 ? { kind: "late", label: `+${plan.myDelayMinutes} min` } : { kind: "yes", label: "Tu viens" };
 }
 
-export function PlanRow({ plan }: { plan: Plan }) {
+export function PlanRow({ plan, now }: { plan: Plan; now: Date }) {
   const mark = markOf(plan);
   const who = plan.role === "organizer" ? "Ton plan" : `De ${plan.organizerName}`;
-  const clock = formatTime(plan.scheduledAt);
+  const clock = formatClock(plan.scheduledAt);
+  const day = describeMomentDay(plan.scheduledAt, now);
+  const caption = [day, who].filter((part) => part !== null).join(" · ");
 
   return (
     <View>
       <Tap
         accessibilityRole="button"
-        accessibilityLabel={`${plan.placeName}, ${clock}, ${who}, ${mark.label ?? ""}`}
+        accessibilityLabel={`${plan.placeName}, ${caption}, ${clock}, ${mark.label ?? ""}`}
         onPress={() => router.push({ pathname: "/plan/[id]", params: { id: plan.id } })}
       >
         {(pressed) => (
@@ -34,7 +36,7 @@ export function PlanRow({ plan }: { plan: Plan }) {
             <Txt variant="timeSmall" style={styles.time}>{clock}</Txt>
             <View style={styles.text}>
               <Txt variant="bodyStrong" numberOfLines={1}>{plan.placeName}</Txt>
-              <Txt variant="caption" tone="soft" numberOfLines={1}>{who}</Txt>
+              <Txt variant="caption" tone="soft" numberOfLines={1}>{caption}</Txt>
             </View>
             <Mark kind={mark.kind} {...(mark.label !== undefined ? { label: mark.label } : {})} />
           </View>

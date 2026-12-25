@@ -21,3 +21,12 @@ export function useEstablishmentEvent(id: string | undefined) {
     queryFn: () => api.getEvent(id ?? "")
   });
 }
+
+export function useMyReservedEvents() {
+  const api = useApiClient();
+
+  return useQuery({
+    queryKey: ["events", "reserved"],
+    queryFn: () => api.listMyReservedEvents()
+  });
+}

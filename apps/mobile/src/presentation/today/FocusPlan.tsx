@@ -6,7 +6,7 @@ import { Mark } from "@/presentation/ui/Mark";
 import { Txt } from "@/presentation/ui/Txt";
 import { AnswerPanel } from "@/presentation/plan/AnswerPanel";
 import { describeTally, describeTiming, type Plan } from "@/presentation/plan/planModel";
-import { formatTime } from "@/shared/date-format";
+import { describeMomentDay, formatClock } from "@/domain/invitation/plan-day";
 import { spacing } from "@/shared/theme";
 
 function describeKind(plan: Plan): string {
@@ -17,7 +17,8 @@ function describeKind(plan: Plan): string {
 }
 
 export function FocusPlan({ plan, now }: { plan: Plan; now: Date }) {
-  const clock = formatTime(plan.scheduledAt);
+  const clock = formatClock(plan.scheduledAt);
+  const day = describeMomentDay(plan.scheduledAt, now);
   const spokenClock = clock.replace(":", " heures ");
 
   return (
@@ -27,7 +28,8 @@ export function FocusPlan({ plan, now }: { plan: Plan; now: Date }) {
         <Txt variant="label" tone="soft">{describeKind(plan)}</Txt>
         <Txt variant="label">{describeTiming(plan, now)}</Txt>
       </View>
-      <Txt variant="time" accessibilityLabel={`Rendez-vous à ${spokenClock}`} adjustsFontSizeToFit numberOfLines={1}>{clock}</Txt>
+      {day !== null ? <Txt variant="label">{day}</Txt> : null}
+      <Txt variant="time" accessibilityLabel={`Rendez-vous ${day === null ? "" : `${day} `}à ${spokenClock}`} adjustsFontSizeToFit numberOfLines={1}>{clock}</Txt>
       <View style={styles.where}>
         <Txt variant="title">{plan.placeName}</Txt>
         {plan.placeAddress !== null ? <Txt variant="caption" tone="soft">{plan.placeAddress}</Txt> : null}

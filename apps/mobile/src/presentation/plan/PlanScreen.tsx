@@ -17,7 +17,8 @@ import { Notice } from "@/presentation/ui/Notice";
 import { placeMapBackdrop } from "@/presentation/ui/PlaceMap";
 import { Screen } from "@/presentation/ui/Screen";
 import { Txt } from "@/presentation/ui/Txt";
-import { formatDateTime, formatTime } from "@/shared/date-format";
+import { describeMomentDay, formatClock } from "@/domain/invitation/plan-day";
+import { formatDateTime } from "@/shared/date-format";
 import { colors, spacing } from "@/shared/theme";
 import { AnswerPanel } from "./AnswerPanel";
 import { describeTally, describeTiming, planFromDetails } from "./planModel";
@@ -67,7 +68,8 @@ export function PlanScreen() {
     });
   }
 
-  const clock = details === undefined ? "" : formatTime(details.scheduledAt);
+  const clock = details === undefined ? "" : formatClock(details.scheduledAt);
+  const day = details === undefined ? null : describeMomentDay(details.scheduledAt, now);
   const organizing = plan?.role === "organizer";
   const closedLine = state === "cancelled" && details?.canceledAt != null
     ? `Annulé le ${formatDateTime(details.canceledAt)}. Plus aucune action n’est possible.`
@@ -94,7 +96,8 @@ export function PlanScreen() {
               <Txt variant="label" tone="soft">{organizing ? "Organisé par toi" : `De ${details.creator.pseudo}`}</Txt>
               <Txt variant="label">{describeTiming(plan, now)}</Txt>
             </View>
-            <Txt variant="time" adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={`Rendez-vous à ${clock.replace(":", " heures ")}`}>{clock}</Txt>
+            {day !== null ? <Txt variant="label">{day}</Txt> : null}
+            <Txt variant="time" adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={`Rendez-vous ${day === null ? "" : `${day} `}à ${clock.replace(":", " heures ")}`}>{clock}</Txt>
             <Txt variant="headline" accessibilityRole="header">{details.placeName}</Txt>
             {details.placeAddress !== null ? <Txt variant="body" tone="soft">{details.placeAddress}</Txt> : null}
           </View>

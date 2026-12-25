@@ -5,13 +5,13 @@ import { Selector } from "@/presentation/ui/Selector";
 import { Txt } from "@/presentation/ui/Txt";
 import { spacing } from "@/shared/theme";
 
-type TimeSectionProps = { minute: number; now: Date; slot?: MinuteSlot; onChange: (minute: number) => void };
+type TimeSectionProps = { minute: number; now: Date; dayLabel: string; offersPresets: boolean; slot?: MinuteSlot; onChange: (minute: number) => void };
 
 const stepsMinutes = { fine: 15, coarse: 60 } as const;
 
-export function TimeSection({ minute, now, slot, onChange }: TimeSectionProps) {
+export function TimeSection({ minute, now, dayLabel, offersPresets, slot, onChange }: TimeSectionProps) {
   const clock = formatMinute(minute);
-  const presets = timePresets.flatMap((preset) => {
+  const presets = !offersPresets ? [] : timePresets.flatMap((preset) => {
     const target = presetMinute(preset, now);
     return target === null || !isMinuteAllowed(target, now, slot) ? [] : [{ value: target, label: preset.label, accessibilityLabel: `Dans ${preset.label}, ${formatMinute(target)}` }];
   });
@@ -33,7 +33,7 @@ export function TimeSection({ minute, now, slot, onChange }: TimeSectionProps) {
         onAccessibilityAction={(event) => adjust(event.nativeEvent.actionName)}
       >
         <Txt variant="time" adjustsFontSizeToFit numberOfLines={1}>{clock}</Txt>
-        <Txt variant="caption" tone="soft">{slot === undefined ? "Aujourd’hui" : `Aujourd’hui · créneau de ${formatMinute(slot.start)} à ${formatMinute(slot.end)}`}</Txt>
+        <Txt variant="caption" tone="soft">{slot === undefined ? dayLabel : `${dayLabel} · créneau de ${formatMinute(slot.start)} à ${formatMinute(slot.end)}`}</Txt>
       </View>
       <View style={styles.steps}>
         <View style={styles.step}><Button label="−15 min" variant="outline" compact disabled={!canGoBack} onPress={() => onChange(shiftMinute(minute, -stepsMinutes.fine, now, slot))} /></View>

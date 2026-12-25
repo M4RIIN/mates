@@ -105,6 +105,7 @@ export function describeTiming(plan: Pick<Plan, "scheduledAt" | "state">, now: D
   const minutes = Math.round((Date.parse(plan.scheduledAt) - now.getTime()) / 60_000);
   if (minutes <= 0) return plan.state === "ongoing" ? "en cours" : "maintenant";
   if (minutes < 60) return `dans ${minutes} min`;
+  if (minutes >= 24 * 60) return `dans ${Math.floor(minutes / (24 * 60))} j`;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   return rest === 0 ? `dans ${hours} h` : `dans ${hours} h ${String(rest).padStart(2, "0")}`;

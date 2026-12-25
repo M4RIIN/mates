@@ -1,17 +1,18 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { isInvitationOpen, type CreateInvitationRequest, type FriendGroupDto } from "@mates/shared";
+import { invitationCoordinationDurationMs, isInvitationOpen, type CreateInvitationRequest, type FriendGroupDto } from "@mates/shared";
 import { placeOfEvent } from "@/domain/event/event-place";
-import { canPlanToday, describeSlot, slotWindow } from "@/domain/event/event-slot";
+import { isSlotOver, slotWindow } from "@/domain/event/event-slot";
 import { buildInvitationPlaceInput } from "@/domain/invitation/place-input";
-import { buildTodayScheduledAtFromParts, getInvitationTimeError } from "@/domain/invitation/schedule";
+import { getInvitationTimeError } from "@/domain/invitation/schedule";
+import { buildScheduledAt, clockReference, describeDay, isToday, startOfDay } from "@/domain/invitation/plan-day";
 import { clampMinute, defaultMinute, formatMinute, isDayOver, minuteToParts } from "@/domain/invitation/clock-steps";
 import type { Place } from "@/domain/place/place";
 import { useEstablishmentEvent } from "@/presentation/hooks/useEstablishmentEvents";
 import { useFriendGroups, useFriends } from "@/presentation/hooks/useFriends";
 import { useInvitationClock } from "@/presentation/hooks/useInvitationClock";
-import { useActiveCreatedInvitation } from "@/presentation/hooks/useInvitations";
+import { useCreatedInvitations } from "@/presentation/hooks/useInvitations";
 import { Button } from "@/presentation/ui/Button";
 import { Gutter } from "@/presentation/ui/Gutter";
 import { Notice } from "@/presentation/ui/Notice";
@@ -19,6 +20,7 @@ import { placeMapBackdrop } from "@/presentation/ui/PlaceMap";
 import { Screen } from "@/presentation/ui/Screen";
 import { Txt } from "@/presentation/ui/Txt";
 import { spacing } from "@/shared/theme";
+import { DaySection } from "./DaySection";
 import { AudienceSection, type AudienceMode } from "./AudienceSection";
 import { PublicSection } from "./PublicSection";
 import { EventSummary } from "./EventSummary";
@@ -37,12 +39,13 @@ export function ComposerScreen({ eventId }: { eventId?: string }) {
   const now = useInvitationClock();
   const friends = useFriends();
   const groups = useFriendGroups();
-  const active = useActiveCreatedInvitation();
+  const created = useCreatedInvitations();
   const publish = usePublishPlan();
   const eventQuery = useEstablishmentEvent(eventId);
   const event = eventQuery.data ?? null;
   const [query, setQuery] = useState("");
   const [place, setPlace] = useState<Place | null>(null);
+  const [chosenDay, setChosenDay] = useState(() => startOfDay(new Date()));
   const [minute, setMinute] = useState(() => defaultMinute(new Date()));
   const [mode, setMode] = useState<AudienceMode>("friends");
   const [wantsPublic, setWantsPublic] = useState(false);
@@ -51,14 +54,19 @@ export function ComposerScreen({ eventId }: { eventId?: string }) {
   const noFriends = friends.isSuccess && friendList.length === 0;
   const effectiveMode: AudienceMode = noFriends ? "link" : mode;
   const slot = event === null ? undefined : slotWindow(event);
-  const timeMinute = clampMinute(minute, now, slot);
+  const day = event === null ? chosenDay : startOfDay(new Date(event.startsAt));
+  const onToday = isToday(day, now);
+  const clockNow = clockReference(day, now);
+  const timeMinute = clampMinute(minute, clockNow, slot);
   const parts = minuteToParts(timeMinute);
-  const timeError = isDayOver(now) ? "Il n’y a plus de créneau aujourd’hui." : getInvitationTimeError(parts.hour, parts.minute, now);
+  const scheduledAt = buildScheduledAt(day, parts.hour, parts.minute);
+  const timeError = !onToday ? null : isDayOver(now) ? "Il n’y a plus de créneau aujourd’hui." : getInvitationTimeError(parts.hour, parts.minute, now);
+  const clashing = (created.data ?? []).some((invitation) =>
+    isInvitationOpen(invitation, now) && Math.abs(Date.parse(invitation.scheduledAt) - Date.parse(scheduledAt)) < invitationCoordinationDurationMs);
   const placeName = (place?.name ?? query).trim();
   const placeLocated = place?.latitude != null && place?.longitude != null;
   const isPublic = wantsPublic && placeLocated;
   const validIds = selectedIds.filter((id) => friendList.some((friend) => friend.id === id));
-  const existing = active.data != null && isInvitationOpen(active.data, now) ? active.data : null;
 
   useEffect(() => { setMinute(timeMinute); }, [timeMinute]);
 
@@ -71,6 +79,7 @@ export function ComposerScreen({ eventId }: { eventId?: string }) {
   const missing =
     placeName.length === 0 ? "Choisis un lieu." :
     timeError !== null ? timeError :
+    clashing ? "Tu as déjà une sortie à cette heure : choisis un autre créneau." :
     effectiveMode === "friends" && validIds.length === 0 ? "Choisis au moins un ami." :
     effectiveMode === "friends" && validIds.length > maxInvitees ? `${maxInvitees} invités au maximum.` :
     effectiveMode === "friends" && (!friends.isSuccess || friends.isFetching) ? "Chargement de tes amis…" : null;
@@ -101,7 +110,7 @@ export function ComposerScreen({ eventId }: { eventId?: string }) {
   function buildRequest(): CreateInvitationRequest {
     return {
       ...buildInvitationPlaceInput(place, query, place?.address ?? ""),
-      scheduledAt: buildTodayScheduledAtFromParts(parts.hour, parts.minute),
+      scheduledAt,
       ...(effectiveMode === "link" ? { shareOnly: true } : { friendUserIds: validIds }),
       ...(isPublic ? { isPublic: true } : {})
     };
@@ -117,32 +126,18 @@ export function ComposerScreen({ eventId }: { eventId?: string }) {
     );
   }
 
-  if (event !== null && !canPlanToday(event, now)) {
+  if (event !== null && isSlotOver(event, now)) {
     return (
       <Screen back label="Proposer">
-        <Gutter><Txt variant="headline" accessibilityRole="header">Pas aujourd’hui.</Txt></Gutter>
-        <Gutter>
-          <Txt variant="body" tone="soft">{`${event.title} a lieu ${describeSlot(event, now).toLowerCase()}. Les rendez-vous se créent le jour même.`}</Txt>
-        </Gutter>
-      </Screen>
-    );
-  }
-
-  if (existing !== null) {
-    return (
-      <Screen back label="Proposer">
-        <Gutter><Txt variant="headline" accessibilityRole="header">Un plan est déjà ouvert.</Txt></Gutter>
-        <Gutter>
-          <Txt variant="body" tone="soft">Tu ne peux organiser qu’une sortie à la fois. Termine ou annule celle-ci pour en proposer une autre.</Txt>
-          <Button label="Ouvrir mon plan" onPress={() => router.replace({ pathname: "/plan/[id]", params: { id: existing.id } })} />
-        </Gutter>
+        <Gutter><Txt variant="headline" accessibilityRole="header">C’est terminé.</Txt></Gutter>
+        <Gutter><Txt variant="body" tone="soft">{`${event.title} est déjà passé : on ne peut plus proposer de rendez-vous.`}</Txt></Gutter>
       </Screen>
     );
   }
 
   const audienceCount = effectiveMode === "link" ? 0 : validIds.length;
   const audienceSummary = effectiveMode === "link" ? "par lien" : `${audienceCount} ${plural(audienceCount, "personne", "personnes")}`;
-  const summary = `${placeName || "Lieu ?"} · ${formatMinute(timeMinute)} · ${audienceSummary}${isPublic ? " · ouverte" : ""}`;
+  const summary = `${placeName || "Lieu ?"} · ${onToday ? "" : `${describeDay(day, now)} `}${formatMinute(timeMinute)} · ${audienceSummary}${isPublic ? " · ouverte" : ""}`;
 
   const footer = publish.phase === "idle" ? (
     <View style={styles.footer}>
@@ -153,7 +148,7 @@ export function ComposerScreen({ eventId }: { eventId?: string }) {
     <View style={styles.footer}>
       <Txt variant="bodyStrong" accessibilityLiveRegion="polite">
         {effectiveMode === "link"
-          ? `Créer la sortie de ${formatMinute(timeMinute)} et obtenir le lien ?`
+          ? `Créer la sortie du ${describeDay(day, now).toLowerCase()} à ${formatMinute(timeMinute)} et obtenir le lien ?`
           : `Prévenir ${audienceCount} ${plural(audienceCount, "personne", "personnes")} maintenant ? Chacune reçoit une notification.`}
         {isPublic ? " Les Mates des environs la verront aussi." : ""}
       </Txt>
@@ -177,7 +172,12 @@ export function ComposerScreen({ eventId }: { eventId?: string }) {
           ? <PlaceSection query={query} selected={place} onQueryChange={changeQuery} onSelect={selectPlace} onClear={clearPlace} />
           : <EventSummary event={event} now={now} />}
       </Gutter>
-      <Gutter label="02"><TimeSection minute={timeMinute} now={now} {...(slot === undefined ? {} : { slot })} onChange={setMinute} /></Gutter>
+      <Gutter label="02">
+        <View style={styles.stack}>
+          {event === null ? <DaySection day={day} now={now} onChange={setChosenDay} /> : null}
+          <TimeSection minute={timeMinute} now={clockNow} dayLabel={describeDay(day, now)} offersPresets={onToday} {...(slot === undefined ? {} : { slot })} onChange={setMinute} />
+        </View>
+      </Gutter>
       <Gutter label="03">
         <AudienceSection
           mode={effectiveMode}
@@ -200,6 +200,7 @@ export function ComposerScreen({ eventId }: { eventId?: string }) {
 
 const styles = StyleSheet.create({
   footer: { gap: spacing.sm },
+  stack: { gap: spacing.lg },
   pair: { flexDirection: "row", gap: spacing.md },
   half: { flex: 1 }
 });
