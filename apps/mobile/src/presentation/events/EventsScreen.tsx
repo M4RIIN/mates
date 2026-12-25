@@ -10,7 +10,8 @@ import { Notice } from "@/presentation/ui/Notice";
 import { Screen } from "@/presentation/ui/Screen";
 import { Txt } from "@/presentation/ui/Txt";
 import { layout, spacing } from "@/shared/theme";
-import { EventRecap } from "./EventRecap";
+import { groupEventSeries, groupSeriesByPlace } from "@/domain/event/event-series";
+import { EventRecapSlider } from "./EventRecapSlider";
 import { EventsList } from "./EventsList";
 import { EventsPanel } from "./EventsPanel";
 import { EventsMap } from "./EventsMap";
@@ -23,18 +24,29 @@ export function EventsScreen({ header }: { header: ReactNode }) {
   const position = useCurrentPosition();
   const here = position.data ?? null;
   const events = useNearbyEvents(here, position.isSuccess || position.isError);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [listExpanded, setListExpanded] = useState(false);
   const [stageHeight, setStageHeight] = useState(0);
   const list = events.data ?? [];
-  const selected = list.find((event) => event.id === selectedId) ?? null;
+  const places = useMemo(() => groupSeriesByPlace(groupEventSeries(list)), [list]);
+  const selectedPlace = places.find((place) => place.series.some((series) => series.key === selectedKey)) ?? null;
   const pins = useMemo(
-    () => list.map((event) => ({ id: event.id, latitude: event.establishment.latitude, longitude: event.establishment.longitude, label: pinLabel(event.startsAt) })),
-    [list]
+    () => places.map((place) => {
+      const { first } = place.series[0]!;
+      const extra = place.series.length - 1;
+      const label = extra > 0 ? `${pinLabel(first.startsAt)} +${extra}` : pinLabel(first.startsAt);
+      return { id: place.establishmentId, latitude: first.establishment.latitude, longitude: first.establishment.longitude, label };
+    }),
+    [places]
   );
 
-  function selectFromList(id: string) {
-    setSelectedId(id);
+  function selectPlace(establishmentId: string | null) {
+    const place = places.find((candidate) => candidate.establishmentId === establishmentId);
+    setSelectedKey(place?.series[0]!.key ?? null);
+  }
+
+  function selectFromList(seriesKey: string) {
+    setSelectedKey(seriesKey);
     setListExpanded(false);
   }
 
@@ -42,13 +54,16 @@ export function EventsScreen({ header }: { header: ReactNode }) {
     <Screen label="Mates" actions={<HomeActions />} header={header} fixed>
       <View style={styles.stage} onLayout={(event) => setStageHeight(event.nativeEvent.layout.height)}>
         <View style={[styles.map, { height: stageHeight * mapShare }]}>
-          <EventsMap pins={pins} here={here} selectedId={selected?.id ?? null} onSelect={setSelectedId} />
-          {selected !== null ? (
-            <EventRecap
-              event={selected}
+          <EventsMap pins={pins} here={here} selectedId={selectedPlace?.establishmentId ?? null} onSelect={selectPlace} />
+          {selectedPlace !== null && selectedKey !== null ? (
+            <EventRecapSlider
+              key={selectedPlace.establishmentId}
+              series={selectedPlace.series}
+              selectedKey={selectedKey}
               now={now}
-              onClose={() => setSelectedId(null)}
-              onPlan={() => router.push({ pathname: "/propose", params: { eventId: selected.id } })}
+              onChange={setSelectedKey}
+              onClose={() => setSelectedKey(null)}
+              onPlan={(eventId) => router.push({ pathname: "/propose", params: { eventId } })}
             />
           ) : null}
         </View>
@@ -59,7 +74,7 @@ export function EventsScreen({ header }: { header: ReactNode }) {
             ) : events.isSuccess && list.length === 0 ? (
               <View style={styles.message}><Txt variant="body" tone="soft">Aucun événement pour le moment.</Txt></View>
             ) : (
-              <EventsList events={list} now={now} selectedId={selected?.id ?? null} onSelect={selectFromList} />
+              <EventsList events={list} selectedKey={selectedKey} onSelect={selectFromList} />
             )}
           </EventsPanel>
         ) : null}

@@ -8,9 +8,9 @@ import { EventPhoto } from "./EventPhoto";
 
 const photoSize = 56;
 
-type EventCellProps = { event: EstablishmentEventDto; selected: boolean; onPress: () => void; dayCaption?: string };
+type EventCellProps = { event: EstablishmentEventDto; selected: boolean; onPress: () => void; rangeTag: string | null };
 
-export function EventCell({ event, selected, onPress, dayCaption }: EventCellProps) {
+export function EventCell({ event, selected, onPress, rangeTag }: EventCellProps) {
   const distanceTag = formatDistanceTag(event.distanceKm);
 
   return (
@@ -33,7 +33,11 @@ export function EventCell({ event, selected, onPress, dayCaption }: EventCellPro
             ) : null}
           </View>
           <View style={styles.text}>
-            {dayCaption !== undefined ? <Txt variant="label" tone="soft" numberOfLines={1}>{dayCaption}</Txt> : null}
+            {rangeTag !== null ? (
+              <View style={styles.rangeTag}>
+                <Txt variant="label" numberOfLines={1} style={styles.rangeText}>{rangeTag}</Txt>
+              </View>
+            ) : null}
             <Txt variant="bodyStrong" style={styles.title}>{event.title}</Txt>
             <Txt variant="caption" tone="soft" style={styles.description}>{event.description}</Txt>
           </View>
@@ -51,7 +55,9 @@ const styles = StyleSheet.create({
   visual: { minWidth: photoSize, alignItems: "flex-start", gap: spacing.xs },
   distanceTag: { minWidth: photoSize, paddingVertical: 2, paddingHorizontal: spacing.xs, alignItems: "center", backgroundColor: colors.ink, borderRadius: radii.control },
   distanceText: { fontSize: 11, lineHeight: 14, letterSpacing: 0.3 },
-  text: { flex: 1, gap: 2 },
+  text: { flex: 1, gap: 2, alignItems: "flex-start" },
+  rangeTag: { paddingVertical: 2, paddingHorizontal: spacing.xs, borderWidth: 1.5, borderColor: colors.ink, borderRadius: radii.control },
+  rangeText: { fontSize: 11, lineHeight: 14 },
   title: { fontSize: 14, lineHeight: 17 },
   description: { fontSize: 12, lineHeight: 15 }
 });
