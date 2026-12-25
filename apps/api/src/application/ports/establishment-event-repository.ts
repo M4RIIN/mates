@@ -1,9 +1,19 @@
+export type ReservationSummary = {
+  code: string;
+  checkedInAt: Date | null;
+};
+
 export type EstablishmentEventRecord = {
   id: string;
   title: string;
   description: string;
   startsAt: Date;
   endsAt: Date;
+  photoUrl: string | null;
+  capacity: number | null;
+  reservedCount: number;
+  checkedInCount: number;
+  viewerReservation: ReservationSummary | null;
   establishment: {
     id: string;
     name: string;
@@ -20,11 +30,13 @@ export type NewEstablishmentEvent = {
   description: string;
   startsAt: Date;
   endsAt: Date;
+  photoUrl: string | null;
+  capacity: number | null;
 };
 
 export interface EstablishmentEventRepository {
-  listEndingAfter(moment: Date): Promise<EstablishmentEventRecord[]>;
-  findById(id: string): Promise<EstablishmentEventRecord | null>;
+  listEndingAfter(moment: Date, viewerId: string | null): Promise<EstablishmentEventRecord[]>;
+  findById(id: string, viewerId: string | null): Promise<EstablishmentEventRecord | null>;
   listByEstablishment(establishmentId: string): Promise<EstablishmentEventRecord[]>;
   create(event: NewEstablishmentEvent): Promise<void>;
   deleteOwned(id: string, establishmentId: string): Promise<boolean>;

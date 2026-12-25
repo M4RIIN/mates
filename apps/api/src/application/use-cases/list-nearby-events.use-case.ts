@@ -4,6 +4,7 @@ import type { EstablishmentEventRepository } from "../ports/establishment-event-
 import { serializeEstablishmentEvent } from "./establishment-event-serializer.js";
 
 export type ListNearbyEventsInput = {
+  viewerId?: string;
   latitude?: number | undefined;
   longitude?: number | undefined;
   now?: Date;
@@ -17,7 +18,7 @@ export class ListNearbyEventsUseCase {
   constructor(private readonly events: EstablishmentEventRepository) {}
 
   async execute(input: ListNearbyEventsInput): Promise<EstablishmentEventDto[]> {
-    const records = await this.events.listEndingAfter(input.now ?? new Date());
+    const records = await this.events.listEndingAfter(input.now ?? new Date(), input.viewerId ?? null);
     if (input.latitude === undefined || input.longitude === undefined) {
       return records.map((record) => serializeEstablishmentEvent(record, null));
     }

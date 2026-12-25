@@ -7,6 +7,7 @@ export type AppErrorCode =
   | "NOT_FOUND"
   | "CONFLICT"
   | "FORBIDDEN"
+  | "TOO_MANY_ATTEMPTS"
   | "INVITATION_DATE_NOT_TODAY"
   | "INVITATION_ALREADY_ACTIVE"
   | "INVITATION_CANCELLED"
@@ -36,6 +37,8 @@ export const AppErrors = {
   notFound: (message = "Resource not found") => new AppError("NOT_FOUND", message, 404),
   conflict: (message: string) => new AppError("CONFLICT", message, 409),
   forbidden: (message = "Forbidden") => new AppError("FORBIDDEN", message, 403),
+  tooManyAttempts: (retryAfterSeconds: number) =>
+    new AppError("TOO_MANY_ATTEMPTS", `Trop de tentatives. Réessaie dans ${Math.ceil(retryAfterSeconds / 60)} min.`, 429, { retryAfterSeconds }),
   invitationDateNotToday: () =>
     new AppError("INVITATION_DATE_NOT_TODAY", "Invitation time must be during the current day", 400),
   invitationAlreadyActive: (invitationId: string) =>

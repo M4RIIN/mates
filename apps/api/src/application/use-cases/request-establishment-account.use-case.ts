@@ -9,7 +9,6 @@ export type RequestEstablishmentAccountInput = {
   password: string;
   businessName: string;
   address: string;
-  photoUrl: string | null;
 };
 
 export class RequestEstablishmentAccountUseCase {
@@ -28,8 +27,7 @@ export class RequestEstablishmentAccountUseCase {
       businessName: input.businessName,
       address: input.address,
       latitude,
-      longitude,
-      photoUrl: input.photoUrl
+      longitude
     });
   }
 

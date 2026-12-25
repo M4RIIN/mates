@@ -9,10 +9,12 @@ import {
 } from "@mates/shared";
 import type { AppContainer } from "../../infrastructure/container.js";
 import { AppErrors } from "../../domain/shared/app-error.js";
+import { AppError } from "../../domain/shared/app-error.js";
+import { clientAddress, loginRules, registrationRules, type AttemptGuard } from "../attempt-guard.js";
 import { parseJsonBody } from "../validators/parse-request.js";
 import type { AppBindings } from "../types.js";
 
-export function registerAuthRoutes(app: Hono<AppBindings>, container: AppContainer): void {
+export function registerAuthRoutes(app: Hono<AppBindings>, container: AppContainer, guard: AttemptGuard): void {
   app.post("/auth/apple/challenge", async (context) => {
     if (!container.auth.appleAuthEnabled) throw AppErrors.forbidden("Apple authentication is disabled");
     context.header("Cache-Control", "no-store");
@@ -57,6 +59,9 @@ export function registerAuthRoutes(app: Hono<AppBindings>, container: AppContain
     }
 
     const body = await parseJsonBody(registerRequestSchema, context);
+    const rules = registrationRules(clientAddress(context));
+    guard.assertAllowed(rules);
+    guard.record(rules);
     const response = await container.useCases.registerUser.execute(body);
     return context.json(response, 201);
   });
@@ -67,7 +72,15 @@ export function registerAuthRoutes(app: Hono<AppBindings>, container: AppContain
     }
 
     const body = await parseJsonBody(loginRequestSchema, context);
-    const response = await container.useCases.loginUser.execute(body);
-    return context.json(response);
+    const rules = loginRules(clientAddress(context), body.identifier);
+    guard.assertAllowed(rules);
+    try {
+      const response = await container.useCases.loginUser.execute(body);
+      guard.reset(rules.slice(1));
+      return context.json(response);
+    } catch (error) {
+      if (error instanceof AppError && error.code === "INVALID_CREDENTIALS") guard.record(rules);
+      throw error;
+    }
   });
 }
