@@ -77,6 +77,7 @@ export function MeScreen() {
       <Gutter label="ID">
         <Txt variant="timeSmall" selectable>{user?.publicTag ?? "—"}</Txt>
         <Txt variant="caption" tone="soft">Tes amis t’ajoutent avec cet identifiant, ce lien ou ce QR code.</Txt>
+        <Button label="Ajouter un ami" onPress={() => router.push("/people")} />
       </Gutter>
       {link !== null ? (
         <View style={styles.qrZone}>
