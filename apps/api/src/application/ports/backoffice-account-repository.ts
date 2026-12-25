@@ -7,7 +7,6 @@ export type EstablishmentRequestInput = {
   address: string;
   latitude: number;
   longitude: number;
-  photoUrl: string | null;
 };
 
 export interface BackofficeAccountRepository {
@@ -16,6 +15,7 @@ export interface BackofficeAccountRepository {
   createEstablishmentRequest(input: EstablishmentRequestInput): Promise<BackofficeAccountRecord>;
   ensureAdmin(login: string, passwordHash: string): Promise<void>;
   listEstablishmentAccounts(status: AccountStatus): Promise<BackofficeAccountRecord[]>;
+  updatePhoto(id: string, photoUrl: string): Promise<void>;
   approve(id: string): Promise<BackofficeAccountRecord | null>;
   reject(id: string): Promise<BackofficeAccountRecord | null>;
 }

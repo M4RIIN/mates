@@ -328,6 +328,12 @@ export const nearbyEventsQuerySchema = z.object({
   message: "latitude et longitude vont ensemble.", path: ["longitude"]
 });
 
+export const eventReservationSchema = z.object({
+  code: z.string().min(16),
+  checkedInAt: isoDateTimeSchema.nullable()
+});
+export type EventReservationDto = z.infer<typeof eventReservationSchema>;
+
 export const establishmentEventSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
@@ -335,17 +341,37 @@ export const establishmentEventSchema = z.object({
   startsAt: isoDateTimeSchema,
   endsAt: isoDateTimeSchema,
   distanceKm: z.number().min(0).nullable(),
+  photoUrl: z.string().min(1).nullable(),
+  capacity: z.number().int().positive().nullable(),
+  reservedCount: z.number().int().min(0),
+  myReservation: eventReservationSchema.nullable(),
   establishment: z.object({
     id: z.string().uuid(),
     name: z.string(),
     address: z.string().nullable(),
     latitude: z.number().min(-90).max(90),
     longitude: z.number().min(-180).max(180),
-    photoUrl: z.string().url().nullable()
+    photoUrl: z.string().min(1).nullable()
   })
 });
 export type EstablishmentEventDto = z.infer<typeof establishmentEventSchema>;
 export const establishmentEventListSchema = z.array(establishmentEventSchema);
+
+export const staffProfileSchema = z.object({
+  staff: z.object({ establishmentName: z.string() }).nullable()
+});
+export type StaffProfileDto = z.infer<typeof staffProfileSchema>;
+
+export const checkInRequestSchema = z.object({ code: z.string().trim().min(8).max(128) });
+export type CheckInRequest = z.infer<typeof checkInRequestSchema>;
+
+export const checkInResultSchema = z.discriminatedUnion("outcome", [
+  z.object({ outcome: z.literal("valid"), attendee: z.string(), eventTitle: z.string(), checkedInAt: isoDateTimeSchema }),
+  z.object({ outcome: z.literal("already_checked_in"), attendee: z.string(), eventTitle: z.string(), checkedInAt: isoDateTimeSchema }),
+  z.object({ outcome: z.literal("unknown_code") }),
+  z.object({ outcome: z.literal("other_establishment") })
+]);
+export type CheckInResultDto = z.infer<typeof checkInResultSchema>;
 
 export const userSearchQuerySchema = z.object({
   tag: publicTagSchema

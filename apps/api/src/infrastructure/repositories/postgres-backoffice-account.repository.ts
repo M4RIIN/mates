@@ -43,6 +43,13 @@ export class PostgresBackofficeAccountRepository implements BackofficeAccountRep
     return rows.map(toRecord);
   }
 
+  async updatePhoto(id: string, photoUrl: string): Promise<void> {
+    await this.db.transaction(async (transaction) => {
+      const [account] = await transaction.update(accounts).set({ photoUrl }).where(eq(accounts.id, id)).returning({ establishmentId: accounts.establishmentId });
+      if (account?.establishmentId != null) await transaction.update(establishments).set({ photoUrl }).where(eq(establishments.id, account.establishmentId));
+    });
+  }
+
   async approve(id: string): Promise<BackofficeAccountRecord | null> {
     return this.db.transaction(async (transaction) => {
       const [pending] = await transaction.select().from(accounts)

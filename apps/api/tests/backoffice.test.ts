@@ -30,6 +30,7 @@ function repositoryWith(records: BackofficeAccountRecord[]): BackofficeAccountRe
     findByLogin: async (login) => records.find((record) => record.login === login) ?? null,
     createEstablishmentRequest: vi.fn(async (input) => account({ ...input, status: "pending", establishmentId: null })),
     ensureAdmin: async () => undefined,
+    updatePhoto: async () => undefined,
     listEstablishmentAccounts: async () => [],
     approve: async (id) => records.find((record) => record.id === id) ?? null,
     reject: async () => null
@@ -61,7 +62,7 @@ describe("compte administrateur de démonstration", () => {
 });
 
 describe("demande de compte établissement", () => {
-  const input = { login: "bar@questboard.test", password: "motdepasse1", businessName: "Bar du Test", address: "12 rue Oberkampf, 75011 Paris", photoUrl: null };
+  const input = { login: "bar@questboard.test", password: "motdepasse1", businessName: "Bar du Test", address: "12 rue Oberkampf, 75011 Paris" };
   const located: PlaceSearchPort = { search: async () => [{ id: "p", name: "Rue", address: null, latitude: 48.86, longitude: 2.37 }] };
 
   it("localise l'adresse et enregistre un mot de passe haché", async () => {
@@ -99,8 +100,8 @@ describe("connexion et validation", () => {
 describe("création d'événement", () => {
   const events = { create: vi.fn(async () => undefined) };
   const now = new Date("2026-12-24T12:00:00Z");
-  const create = new CreateEstablishmentEventUseCase(events as never);
-  const base = { establishmentId: "e1", title: "Soirée", description: "Desc" };
+  const create = new CreateEstablishmentEventUseCase(events as never, { execute: async () => "/photos/x" } as never);
+  const base = { establishmentId: "e1", title: "Soirée", description: "Desc", capacity: null, photo: null };
 
   it("refuse un créneau inversé ou déjà terminé", async () => {
     await expect(create.execute({ ...base, startsAt: new Date("2026-12-25T20:00:00Z"), endsAt: new Date("2026-12-25T19:00:00Z"), now })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
@@ -119,7 +120,7 @@ describe("pages du back office", () => {
   it("échappe le contenu saisi par les établissements", () => {
     const page = establishmentPage({
       account: account({ businessName: "<script>alert(1)</script>", photoUrl: "https://x.test/a.png\" onerror=\"alert(2)" }),
-      events: [], now: new Date()
+      events: [], staff: [], now: new Date()
     });
 
     expect(page).not.toContain("<script>alert(1)");
@@ -138,6 +139,7 @@ describe("routes du back office", () => {
     useCases: {
       getBackofficeAccount: { execute: async (id: string) => accounts.find((candidate) => candidate.id === id) ?? null },
       listOwnEstablishmentEvents: { execute: async () => [] },
+      listStaffAccounts: { execute: async () => [] },
       listEstablishmentAccounts: { execute: async () => [] },
       reviewEstablishmentAccount: { execute: review }
     }

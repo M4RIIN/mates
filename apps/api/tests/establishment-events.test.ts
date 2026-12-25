@@ -13,6 +13,11 @@ function eventAt(id: string, latitude: number, longitude: number): Establishment
     description: "Description",
     startsAt: new Date("2026-12-24T18:00:00Z"),
     endsAt: new Date("2026-12-24T22:00:00Z"),
+    photoUrl: null,
+    capacity: null,
+    reservedCount: 0,
+    checkedInCount: 0,
+    viewerReservation: null,
     establishment: { id: `etab-${id}`, name: `Bar ${id}`, address: null, latitude, longitude, photoUrl: null }
   };
 }

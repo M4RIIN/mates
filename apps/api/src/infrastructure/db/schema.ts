@@ -1,5 +1,6 @@
 import {
   check,
+  customType,
   boolean,
   doublePrecision,
   index,
@@ -12,6 +13,8 @@ import {
   uuid
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 export const friendshipStatusEnum = pgEnum("friendship_status", ["pending", "active", "blocked"]);
 export const responseStatusEnum = pgEnum("response_status", ["pending", "yes", "no"]);
@@ -151,8 +154,11 @@ export const establishmentEvents = pgTable("establishment_events", {
   description: text("description").notNull(),
   startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
   endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+  photoUrl: text("photo_url"),
+  capacity: integer("capacity"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
 }, (table) => ({
+  validCapacity: check("establishment_events_capacity", sql`${table.capacity} IS NULL OR ${table.capacity} BETWEEN 1 AND 5000`),
   endsIdx: index("establishment_events_ends_idx").on(table.endsAt),
   validTitle: check("establishment_events_title", sql`char_length(btrim(${table.title})) BETWEEN 1 AND 120`),
   validDescription: check("establishment_events_description", sql`char_length(${table.description}) <= 600`),
@@ -303,4 +309,35 @@ export const backofficeAccounts = pgTable("backoffice_accounts", {
   validStatus: check("backoffice_accounts_status", sql`${table.status} IN ('pending', 'approved', 'rejected')`),
   adminApproved: check("backoffice_accounts_admin_approved", sql`${table.role} <> 'admin' OR ${table.status} = 'approved'`),
   establishmentProfile: check("backoffice_accounts_establishment_profile", sql`${table.role} <> 'establishment' OR (${table.businessName} IS NOT NULL AND ${table.address} IS NOT NULL AND ${table.latitude} IS NOT NULL AND ${table.longitude} IS NOT NULL)`)
+}));
+
+export const storedPhotos = pgTable("stored_photos", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  contentType: text("content_type").notNull(),
+  data: bytea("data").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => ({
+  validType: check("stored_photos_type", sql`${table.contentType} IN ('image/jpeg', 'image/png', 'image/webp')`),
+  validSize: check("stored_photos_size", sql`octet_length(${table.data}) <= 4194304`)
+}));
+
+export const eventReservations = pgTable("event_reservations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  eventId: uuid("event_id").notNull().references(() => establishmentEvents.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  code: text("code").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  checkedInAt: timestamp("checked_in_at", { withTimezone: true }),
+  checkedInBy: uuid("checked_in_by").references(() => users.id, { onDelete: "set null" })
+}, (table) => ({
+  eventUserUnique: uniqueIndex("event_reservations_event_user_unique_idx").on(table.eventId, table.userId),
+  codeUnique: uniqueIndex("event_reservations_code_unique_idx").on(table.code)
+}));
+
+export const establishmentStaff = pgTable("establishment_staff", {
+  userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  establishmentId: uuid("establishment_id").notNull().references(() => establishments.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => ({
+  establishmentIdx: index("establishment_staff_establishment_idx").on(table.establishmentId)
 }));

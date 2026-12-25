@@ -70,6 +70,16 @@ import { ListEstablishmentAccountsUseCase } from "../application/use-cases/list-
 import { ListOwnEstablishmentEventsUseCase } from "../application/use-cases/list-own-establishment-events.use-case.js";
 import { RequestEstablishmentAccountUseCase } from "../application/use-cases/request-establishment-account.use-case.js";
 import { ReviewEstablishmentAccountUseCase } from "../application/use-cases/review-establishment-account.use-case.js";
+import { CancelEventSeatUseCase } from "../application/use-cases/cancel-event-seat.use-case.js";
+import { CheckInReservationUseCase } from "../application/use-cases/check-in-reservation.use-case.js";
+import { CreateStaffAccountUseCase } from "../application/use-cases/create-staff-account.use-case.js";
+import { GetStaffProfileUseCase } from "../application/use-cases/get-staff-profile.use-case.js";
+import { GetStoredPhotoUseCase } from "../application/use-cases/get-stored-photo.use-case.js";
+import { ListStaffAccountsUseCase } from "../application/use-cases/list-staff-accounts.use-case.js";
+import { RemoveStaffAccountUseCase } from "../application/use-cases/remove-staff-account.use-case.js";
+import { ReserveEventSeatUseCase } from "../application/use-cases/reserve-event-seat.use-case.js";
+import { SetEstablishmentPhotoUseCase } from "../application/use-cases/set-establishment-photo.use-case.js";
+import { StorePhotoUseCase } from "../application/use-cases/store-photo.use-case.js";
 import type { PlaceSearchPort } from "../application/ports/place-search-port.js";
 import type { TokenService } from "../application/ports/token-service.js";
 import type { GoogleIdentityVerifier } from "../application/ports/google-identity-verifier.js";
@@ -87,6 +97,9 @@ import { PostgresFriendshipRepository } from "./repositories/postgres-friendship
 import { PostgresEstablishmentRepository } from "./repositories/postgres-establishment.repository.js";
 import { PostgresBackofficeAccountRepository } from "./repositories/postgres-backoffice-account.repository.js";
 import { PostgresEstablishmentEventRepository } from "./repositories/postgres-establishment-event.repository.js";
+import { PostgresEstablishmentStaffRepository } from "./repositories/postgres-establishment-staff.repository.js";
+import { PostgresEventReservationRepository } from "./repositories/postgres-event-reservation.repository.js";
+import { PostgresPhotoRepository } from "./repositories/postgres-photo.repository.js";
 import { PostgresInvitationRepository } from "./repositories/postgres-invitation.repository.js";
 import { PostgresPushTokenRepository } from "./repositories/postgres-push-token.repository.js";
 import { PostgresUserRepository } from "./repositories/postgres-user.repository.js";
@@ -138,6 +151,16 @@ export type AppUseCases = {
   createEstablishmentEvent: CreateEstablishmentEventUseCase;
   listOwnEstablishmentEvents: ListOwnEstablishmentEventsUseCase;
   deleteEstablishmentEvent: DeleteEstablishmentEventUseCase;
+  storePhoto: StorePhotoUseCase;
+  getStoredPhoto: GetStoredPhotoUseCase;
+  setEstablishmentPhoto: SetEstablishmentPhotoUseCase;
+  reserveEventSeat: ReserveEventSeatUseCase;
+  cancelEventSeat: CancelEventSeatUseCase;
+  checkInReservation: CheckInReservationUseCase;
+  getStaffProfile: GetStaffProfileUseCase;
+  createStaffAccount: CreateStaffAccountUseCase;
+  listStaffAccounts: ListStaffAccountsUseCase;
+  removeStaffAccount: RemoveStaffAccountUseCase;
 };
 
 export type AuthConfig = {
@@ -235,6 +258,10 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
   const pushTokens = new PostgresPushTokenRepository(db);
   const establishmentEvents = new PostgresEstablishmentEventRepository(db);
   const backofficeAccounts = new PostgresBackofficeAccountRepository(db);
+  const eventReservations = new PostgresEventReservationRepository(db);
+  const staff = new PostgresEstablishmentStaffRepository(db);
+  const photos = new PostgresPhotoRepository(db);
+  const storePhoto = new StorePhotoUseCase(photos);
   const placeSearch = createPlaceSearchAdapter(env);
   const passwordHasher = new BcryptPasswordHasher();
   const tokenService = new JoseTokenService(
@@ -326,9 +353,19 @@ export function createContainerFromEnv(env: NodeJS.ProcessEnv): AppContainer {
       requestEstablishmentAccount: new RequestEstablishmentAccountUseCase(backofficeAccounts, placeSearch, passwordHasher),
       listEstablishmentAccounts: new ListEstablishmentAccountsUseCase(backofficeAccounts),
       reviewEstablishmentAccount: new ReviewEstablishmentAccountUseCase(backofficeAccounts),
-      createEstablishmentEvent: new CreateEstablishmentEventUseCase(establishmentEvents),
+      createEstablishmentEvent: new CreateEstablishmentEventUseCase(establishmentEvents, storePhoto),
       listOwnEstablishmentEvents: new ListOwnEstablishmentEventsUseCase(establishmentEvents),
-      deleteEstablishmentEvent: new DeleteEstablishmentEventUseCase(establishmentEvents)
+      deleteEstablishmentEvent: new DeleteEstablishmentEventUseCase(establishmentEvents),
+      storePhoto,
+      getStoredPhoto: new GetStoredPhotoUseCase(photos),
+      setEstablishmentPhoto: new SetEstablishmentPhotoUseCase(backofficeAccounts, storePhoto),
+      reserveEventSeat: new ReserveEventSeatUseCase(eventReservations),
+      cancelEventSeat: new CancelEventSeatUseCase(eventReservations),
+      checkInReservation: new CheckInReservationUseCase(eventReservations, staff),
+      getStaffProfile: new GetStaffProfileUseCase(staff),
+      createStaffAccount: new CreateStaffAccountUseCase(users, staff, passwordHasher),
+      listStaffAccounts: new ListStaffAccountsUseCase(staff),
+      removeStaffAccount: new RemoveStaffAccountUseCase(staff, users)
     }
   };
 }
